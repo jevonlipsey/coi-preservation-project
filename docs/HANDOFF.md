@@ -42,7 +42,7 @@ These come from neutral top-1% selection (Fig 0). TCP is pitched for **transpare
 - eSSD mirror: `/Volumes/pinklyfe/coi-preservation-archive/analysis/` (re-synced Nov 28).
 - The internal CSVs (185 GB) are still on disk; moving or deleting them is waiting on Jevon's OK.
 
-**Next:** the repo restructure + history rewrite below (force-push only after Jevon's explicit OK).
+**Repo:** restructured and history-rewritten Nov 28 (see below). Teammates must re-clone.
 
 ### Repo cleanup + data hosting (agreed with Jevon, Nov 27; restructure done Nov 28)
 
@@ -74,11 +74,14 @@ Done:
     - `check_status`, `compact_results`, audit, `stage_hf`;
     - `finish_src.sh` run from `/tmp`.
 
-**Still to do: the history rewrite.**
-- `git filter-repo` on a fresh clone. Drop all data paths (`analysis/gallery`, `analysis/results`, `mo`, `oh`, `toy`, `data`, `co/csvs`, `co/data`), all `*.mp4`, `*.csv`, `*.parquet`, `*.jsonl.gz`, and blobs over 5 MB.
-- Check that every current file survives. Then show Jevon the before/after size.
-- **Force-push only after his explicit OK**, then tell Emma and Noe to re-clone.
-- History before: 5.5 GB unpacked / 0.97 GB packed.
+**History rewrite: done Nov 28 (force-pushed with Jevon's OK).**
+- `git filter-repo` dropped every data path, `*.mp4`/`*.csv`/`*.parquet`/`*.jsonl*`, and blobs over 5 MB.
+  - About 10 commits per branch that touched only those files went away. All authors are kept.
+- Size: 1.17 GiB → 52 MiB locally; a fresh clone is 58 MB.
+- GitHub now has only `main` and `jev`, both on the restructure commit. `Noe` and `Emma` were deleted; their work is in the restructure.
+- Full original history: `mcure/coi-preservation-archive/coi-preservation-project.git`. The rewrite workspace is `mcure/coi-rewrite.git` (safe to delete).
+- Emma and Noe must **re-clone** (`git clone git@github.com:jevonlipsey/coi-preservation-project.git`) and must not push from old clones, which would bring the old history back.
+- The repo is public. GitHub may keep the old objects reachable through the 2 old merged PRs until GitHub Support purges them.
 
 ### Earlier today
 - **~5:30 pm:** 18/20 chains done. Fig 11 (metric lever): split-count pressure gives −0.05 to −0.09 for every collection (Resident −0.06 vs +0.24 under TCP).
@@ -194,7 +197,7 @@ See `README.md` for the repo layout and `docs/DATA.md` for every data file and c
 ## 8. Remaining to-dos, in priority order
 
 1. Send the poster draft (Nov 30). The figures are final (`figures/`). New: Fig 12, the feasibility rule.
-2. History rewrite + force-push, after Jevon's OK (see "Repo cleanup" above). Then Emma and Noe re-clone.
+2. Emma and Noe re-clone (old clones must not push).
 3. Paste `paper/revised_sections.tex` into Overleaf (no `\todo`s left; upload `figures/*.pdf` to Images/). Fix the remaining draft errors in REVIEW.md §2:
    - Figure 3/4 counts;
    - Eq. 3.4 sign, EffS range;
