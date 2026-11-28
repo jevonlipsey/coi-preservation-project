@@ -1,3 +1,4 @@
+from common.chainio import completed_steps, list_chains
 import sys
 from pathlib import Path
 
@@ -67,15 +68,9 @@ def generate_status_report():
                         # compact display if path is very long
                         rel_path = f".../{dist_level}/{surcharge_label}/{csv_name}"
 
-                    if csv_path.exists():
-                        try:
-                            with open(csv_path, "r", encoding="utf-8") as f:
-                                # count non-empty lines and subtract 1 for header
-                                num_lines = sum(1 for line in f if line.strip())
-                            completed = max(0, num_lines - 1)
-                        except Exception:
-                            completed = 0
-                    else:
+                    try:
+                        completed = completed_steps(csv_path)  # csv or compacted parquet
+                    except Exception:
                         completed = 0
 
                     if completed >= STEPS:
@@ -103,9 +98,7 @@ def generate_status_report():
     print("=" * 130)
 
     # check for any additional csv files on disk that are not in the current configuration
-    all_csvs = set(
-        p.resolve() for p in Path("analysis/results").rglob("*.csv") if p.is_file()
-    )
+    all_csvs = set(p.with_suffix(".csv").resolve() for p in list_chains("analysis/results"))
     other_csvs = sorted(all_csvs - configured_csvs)
 
     if other_csvs:
@@ -113,8 +106,7 @@ def generate_status_report():
         print("-" * 130)
         for p in other_csvs:
             try:
-                with open(p, "r", encoding="utf-8") as f:
-                    lines = max(0, sum(1 for line in f if line.strip()) - 1)
+                lines = completed_steps(p)  # parquet: instant; csv: line count
             except Exception:
                 lines = 0
             try:

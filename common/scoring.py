@@ -97,6 +97,8 @@ def coi_district_pops(partition):
                 if coi_id not in cdp:
                     cdp[coi_id] = {}
                 pop = float(coi_data.get('pop', 0))
+                if pop <= 0:  # zero-pop VTDs would otherwise create phantom fragments
+                    continue
                 cdp[coi_id][dist] = cdp[coi_id].get(dist, 0) + pop
         return cdp
 
@@ -200,6 +202,28 @@ def count_dem_wins(partition):
     """requires '_partisan' updater"""
     dem, tot = partition['_partisan']
     return sum(1 for d in dem if tot[d] > 0 and (dem[d] / tot[d]) > 0.5)
+
+
+def count_dem_wins_2p(partition):
+    """seats where D beats R head to head (two-party share > 50%). requires '_partisan_2p' updater."""
+    dem, rep = partition['_partisan_2p']
+    return sum(1 for d in dem if dem[d] > rep[d])
+
+
+def partisan_data_2p(partition):
+    """incrementally maintains per-district (PRE20D, PRE20R). register as '_partisan_2p'."""
+    if partition.parent is None:
+        dem = {d: sum(partition.graph.nodes[n].get('PRE20D', 0) for n in nodes) for d, nodes in partition.parts.items()}
+        rep = {d: sum(partition.graph.nodes[n].get('PRE20R', 0) for n in nodes) for d, nodes in partition.parts.items()}
+        return dem, rep
+    pd_, pr_ = partition.parent['_partisan_2p']
+    dem, rep = dict(pd_), dict(pr_)
+    for dist, flow in partition.flows.items():
+        for n in flow['out']:
+            dem[dist] -= partition.graph.nodes[n].get('PRE20D', 0); rep[dist] -= partition.graph.nodes[n].get('PRE20R', 0)
+        for n in flow['in']:
+            dem[dist] += partition.graph.nodes[n].get('PRE20D', 0); rep[dist] += partition.graph.nodes[n].get('PRE20R', 0)
+    return dem, rep
 
 
 def dem_share(partition):

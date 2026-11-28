@@ -1,0 +1,246 @@
+% =====================================================================
+% Revised sections for "Whose Community Counts?"  (drafted Nov 26, 2026)
+% Drop-in replacements for the Overleaf draft. Same amsart macros.
+% Figures referenced from analysis/review/figures/src/ (upload the PDFs to Overleaf Images/).
+% All numbers are final (all chains finished Nov 28); regenerate with analysis/review/finish_src.sh.
+% =====================================================================
+\providecommand{\todo}[1]{{\color{blue}\sf [TODO: #1]}}
+
+% ---------------------------------------------------------------------
+\begin{abstract}
+Colorado's independent redistricting commissions must preserve communities of interest (COIs) ``as much as is reasonably possible,'' but the law does not say which communities count, how preservation should be measured, or how communities should be weighed against one another. We show that each of these three choices is, by itself, a partisan lever. We formalize Total Community Preservation (TCP), the probability that two randomly chosen members of a community are placed in the same district, and place it in a one-parameter family with Shannon entropy, square-root entropy, and split counts. Using ReCom Markov chains under Colorado's county-preservation practice, we score more than 100{,}000 legal congressional plans against five COI collections built from resident submissions, public-service districts, equity layers, economic layers, and their union. \emph{Which communities:} among the 1\% of neutral plans that best preserve each collection, expected Democratic seats range from $-0.43$ to $+0.42$ around the ensemble mean of $4.69$ of $8$, and chains that actively prefer each collection reproduce the same ordering. \emph{Which metric:} pressure to preserve the same resident-submitted communities moves $+0.24$ seats when preservation is scored by TCP and $-0.06$ when it is scored by the number of communities split. \emph{Which weights:} weighting communities equally instead of by population removes most of the resident-submission effect. No preservation metric is neutral. We argue for TCP because its assumptions are explicit: it is a probability, and its community weights remain interpretable when they are changed. Commissions should publish the community data, metric, and weights they use, and report results under several of each.
+\end{abstract}
+
+% ---------------------------------------------------------------------
+\section{Measuring Preservation}\label{sec:metrics}
+
+\subsection{Notation}
+Let $C$ be a set of communities and $D$ the set of $k$ districts of a plan. For community $C_i$ with population $\operatorname{pop}(C_i)$, let
+\[
+x_{ij} = \frac{\operatorname{pop}(C_i\cap D_j)}{\operatorname{pop}(C_i)}, \qquad \sum_{j} x_{ij}=1,
+\]
+be the share of $C_i$ that lies in district $D_j$.
+
+\subsection{Total Community Preservation}
+\begin{defn}
+The preservation of a single community is $\operatorname{TCP}(C_i) = \sum_{j} x_{ij}^2$. The statewide score is
+\begin{equation}\label{eq:tcp}
+\operatorname{TCP} = \sum_{C_i\in C} w_i \,\operatorname{TCP}(C_i), \qquad w_i = \frac{\operatorname{pop}(C_i)}{\sum_{C_\ell \in C}\operatorname{pop}(C_\ell)} .
+\end{equation}
+\end{defn}
+$\operatorname{TCP}(C_i)$ is the Simpson (or Herfindahl--Hirschman) concentration index of the community's population across districts. It equals $1$ when the community lies in one district and $1/m$ when it is split evenly among $m$ districts.
+
+\begin{theorem}[Pairwise preservation]\label{thm:pair}
+Draw two members of $C_i$ independently and uniformly at random. The probability that they live in the same district is $\operatorname{TCP}(C_i)$.
+\end{theorem}
+\begin{proof}
+Each member lies in $D_j$ with probability $x_{ij}$, independently, so both lie in $D_j$ with probability $x_{ij}^2$. These events are disjoint across $j$; summing gives $\sum_j x_{ij}^2$.
+\end{proof}
+
+The population weights in \eqref{eq:tcp} have the same kind of interpretation.
+
+\begin{prop}\label{prop:weighted}
+Choose a community membership uniformly at random among all $\sum_\ell \operatorname{pop}(C_\ell)$ person--community memberships, then choose a second member of the same community uniformly at random. The probability that the two people share a district is the statewide $\operatorname{TCP}$.
+\end{prop}
+\begin{proof}
+The first draw lands in $C_i$ with probability $w_i$. Conditional on that, Theorem~\ref{thm:pair} gives $\operatorname{TCP}(C_i)$. Apply the law of total probability.
+\end{proof}
+
+So statewide TCP answers the question: \emph{if I pick a resident and someone who shares one of their communities, how often are they represented by the same member of Congress?}
+
+\subsection{A family of split metrics}
+The existing metrics we compare against are all functions of the \emph{Hill numbers} (effective number of pieces) of the split,
+\[
+N_q(C_i) = \Big(\sum_j x_{ij}^q\Big)^{1/(1-q)} ,
+\]
+which count how many ``effective'' districts a community is divided among.
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+order $q$ & $N_q$ & metric \\
+\midrule
+$0$ & number of pieces & community fragments; ``split'' $= \mathbb{1}[N_0>1]$ \\
+$1/2$ & $(\sum_j \sqrt{x_{ij}})^2$ & square-root entropy $=\sqrt{N_{1/2}}$ \\
+$1$ & $2^{H}$ & Shannon entropy $H=-\sum_j x_{ij}\log_2 x_{ij}$ \\
+$2$ & $1/\sum_j x_{ij}^2$ & $\operatorname{TCP}=1/N_2$; effective splits $=N_2-1$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+The order $q$ sets how much a small fragment counts. At $q=0$ a 1\% ``nibble'' is a full split. As $q$ grows, small fragments matter less and the size of the largest piece matters more. TCP ($q=2$) is the lowest order with a direct probabilistic meaning (Theorem~\ref{thm:pair}). Per community it carries the same information as effective splits; the two differ only in how they are aggregated across communities. Figure~\ref{fig:metrics} shows how each metric scores five example splits.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.95\linewidth]{Images/fig1_metrics_explainer.pdf}
+  \caption{How four metrics score the same community split. TCP is the probability two members share a district. Darker cells are rated worse. A 5\% nibble costs TCP about $0.10$, but the split count treats it as a full split.}
+  \label{fig:metrics}
+\end{figure}
+
+\begin{remark}[Weights]\label{rmk:weights}
+The weights $w_i$ in \eqref{eq:tcp} are a modeling choice. Population weights let large communities dominate. A community larger than one district can never score above roughly $\operatorname{pop}(D)/\operatorname{pop}(C_i)$, so it is also pinned near its ceiling. Equal weights, weights from public testimony, or weights normalized by each community's attainable maximum are equally valid. We show in Section~\ref{sec:weights} that this choice changes partisan outcomes.
+
+Every metric in the family can be weighted in the same way: any per-community score can be averaged with weights $w_i$. What is particular to TCP is that the weighted score keeps its meaning. For any weights, Proposition~\ref{prop:weighted} still holds with ``choose community $C_i$ with probability $w_i$'' as the first draw, so a weighted TCP is still the probability that two people who share a community share a district. A weighted entropy has no comparable reading. The split count, as usually reported, fixes $w_i$ equal for every community without stating it, so a neighborhood of a few thousand people counts as much as a basin of four million.
+\end{remark}
+
+% ---------------------------------------------------------------------
+\section{Data and Methods}\label{sec:methods}
+
+\subsection{Precincts}
+We use the 3{,}215 Colorado 2020 voting tabulation districts (VTDs) with 2020 census population and statewide returns for seven races (2016 and 2020 President and U.S.\ Senate; 2018 Governor, Attorney General, and Secretary of State) \cite{veomett_states_github}.
+
+\subsection{Community collections}
+We build five COI collections, each from one type of source, so that each answers a distinct question about what a ``community'' is.
+
+\begin{center}
+\begin{tabular}{llr}
+\toprule
+Collection & Source & COIs \\
+\midrule
+Resident submissions & Representable.org submissions, cleaned of non-COI entries \cite{smith2024lining} & 290 \\
+Public-service districts & Library and park \& recreation districts \cite{co_spatial_portal} & 108 \\
+Equity layers & Disproportionately impacted communities; tribal lands & 102 \\
+Economic layers & Oil \& gas basins; ski areas & 73 \\
+All layers combined & Union of the above plus federal lands & 583 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+COI polygons carry no population, so we estimate it by areal interpolation. Each VTD's population is split among the COIs it overlaps in proportion to overlapping area, and overlaps below 1\% of a VTD's area are ignored. Communities may overlap one another.
+
+One feature of the economic layers drives several results. Their largest polygon, the Denver Basin oil and gas field, contains 4.4 million people (77\% of Colorado), including essentially all of the Front Range urban corridor, and voted 60\% Democratic in 2020. Under population weighting it carries 91\% of the collection's TCP (Figure~\ref{fig:concentration}).
+
+\emph{A feasibility rule.} Removing this polygon by hand because it is ``not a real community'' would be exactly the kind of discretionary choice this paper studies. Instead we apply one rule to every collection: a community with more people than one congressional district (about $721{,}000$) cannot be kept whole by any legal plan, so asking a plan to preserve it is not meaningful. In our five collections the rule removes exactly one community, the Denver Basin, from the economic layers and the combined layers. We report results with and without it (Section~\ref{sec:feasible}).
+
+\subsection{Ensembles}
+We sample congressional plans ($k=8$) with the ReCom proposal \cite{deford2020recombination} in GerryChain. Constraints: contiguity and $\pm 5\%$ population deviation. County preservation uses GerryChain's region surcharge on county boundaries (surcharge $0.55$), which reproduces the enacted plan's nine county splits: the neutral ensemble averages $9.9$. Every chain runs $750{,}000$ steps.
+
+\emph{Neutral ensemble.} Sixteen independent neutral chains with no COI preference. Neutral ReCom does not depend on the COI collection, so we score every neutral plan against every collection. After discarding the first $10{,}000$ steps and thinning every $100$ steps, this gives $118{,}400$ plans. The sixteen chains agree on mean Democratic seats to within $\pm0.01$.
+
+\emph{COI-pressure chains.} To model a mapmaker who mildly prefers preserving one collection, we use an acceptance rule that always accepts a proposal that increases that collection's TCP and accepts any other proposal with probability $0.375$. This is a tilted random walk rather than a sampler of a known distribution. It raises TCP by about one standard deviation of the neutral distribution. We run two seeded chains per collection, and a parallel set that applies the same rule to the number of communities split.
+
+\emph{The enacted plan as a check.} Colorado's commissions were required to preserve COIs, so we expect the enacted plan to look less like a neutral plan and more like a COI-pressure plan. We treat this as a testable assumption, not a calibration target (Section~\ref{sec:enacted}).
+
+\emph{Partisan outcomes.} A district is counted as Democratic when the Democratic share of the two-party vote exceeds 50\%. Our primary election is the 2020 presidential race, and we report all seven races. Uncertainty is Monte Carlo error from batch means within chains, combined across independent chains.
+
+% ---------------------------------------------------------------------
+\section{Results}\label{sec:results}
+
+\subsection{Cherry-picking a community-preserving plan}\label{sec:cherry}
+The neutral ensemble expects $4.69$ Democratic seats (41\% of plans give 4--4, 48\% give 5--3, 10\% give 6--2). Suppose a commission keeps only the plans that best preserve one collection. Table~\ref{tab:cherry} and Figure~\ref{fig:cherry} show that this selection alone moves the seat outcome, with no optimization involved.
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{lrrrrr}
+\toprule
+& \multicolumn{4}{c}{Top 1\% of neutral plans, selected by} & Enacted plan \\
+\cmidrule(lr){2-5}
+Collection & TCP & split count & Shannon & sq.-root ent. & TCP percentile \\
+\midrule
+Resident submissions      & $+0.42$ & $+0.09$ & $+0.13$ & $+0.13$ & 80 \\
+Public-service districts  & $+0.29$ & $0.00$  & $+0.02$ & $+0.04$ & 60 \\
+Equity layers             & $-0.05$ & $-0.05$ & $-0.05$ & $-0.05$ & 28 \\
+Economic layers           & $-0.43$ & $-0.20$ & $-0.42$ & $-0.41$ & 44 \\
+All layers combined       & $+0.38$ & $-0.01$ & $+0.03$ & $+0.03$ & 77 \\
+\bottomrule
+\end{tabular}
+\caption{Change in expected Democratic congressional seats (of 8) among the 1\% of $118{,}400$ neutral plans that best preserve each collection under each metric, relative to all neutral plans ($4.69$). 2020 presidential votes, two-party share. Last column: percent of neutral plans the 2021 enacted plan beats on TCP.}
+\label{tab:cherry}
+\end{table}
+
+Two levers appear. The \emph{community} lever: the same selection rule gives $+0.42$ or $-0.43$ seats depending on whether residents' submissions or economic layers define ``community.'' The \emph{metric} lever: for resident submissions, public-service districts, and the combined layers, selecting by TCP moves seats by $0.3$--$0.4$, while selecting by split count or entropy moves them by $0.1$ or less. One possible explanation, which we have not tested directly: metrics that heavily penalize small fragments ($q\le1$) mostly reward plans that avoid nicking the edges of dense clusters of overlapping urban communities, while TCP rewards keeping the \emph{cores} of those communities together, which changes which voters share a district.
+
+The economic result has a direct mechanism (Figure~\ref{fig:basin}). Preserving the Denver Basin polygon means keeping the Front Range in as few districts as possible, which packs Democratic voters.
+
+\subsection{Pressure chains}\label{sec:pressure}
+Selecting from a neutral ensemble shows that the choice of collection \emph{can} matter. The pressure chains show what happens when a mapmaker actively optimizes for one collection. Each chain runs 750{,}000 ReCom steps under the \texttt{simple\_37\_5} rule. Proposals that raise the target collection's TCP are always accepted, and others are accepted with probability $0.375$. For each collection we run two chains with independent seeds. Figure~\ref{fig:headline} reports the change in expected Democratic seats relative to the neutral ensemble (2020 presidential vote, two-party rule; 95\% batch-means intervals):
+
+\begin{center}
+\begin{tabular}{lccc}
+\toprule
+ & \multicolumn{2}{c}{TCP pressure} & Split-count pressure \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-4}
+Collection & TCP (neutral $\to$ pressure) & $\Delta$ D seats & $\Delta$ D seats \\
+\midrule
+Resident submissions & $0.895 \to 0.933$ & $+0.24 \pm 0.02$ & $-0.06 \pm 0.02$ \\
+Public-service districts & $0.875 \to 0.924$ & $+0.12 \pm 0.03$ & $-0.08 \pm 0.02$ \\
+Equity layers & $0.992 \to 0.997$ & $-0.04 \pm 0.02$ & $-0.05 \pm 0.02$ \\
+Economic layers & $0.218 \to 0.222$ & $-0.22 \pm 0.03$ & $-0.04 \pm 0.03$ \\
+All layers combined & $0.676 \to 0.702$ & $+0.08 \pm 0.02$ & $-0.09 \pm 0.02$ \\
+\bottomrule
+\end{tabular}
+
+\end{center}
+
+The two seeds agree to within $0.03$ seats for every collection, and the signs match the neutral-ensemble selection results in Section~\ref{sec:cherry}. Pressure effects are smaller than selection effects ($+0.24$ vs.\ $+0.42$ for resident submissions) because a mild tilt toward one collection moves the chain only part of the way into the top 1\%. The economic layers show the starkest disconnect between preservation and partisanship. Their TCP barely moves ($0.218 \to 0.222$) because the Denver Basin polygon is about six districts' worth of people and cannot be kept whole. Yet the small gains available come from packing the Front Range, which costs Democrats a fifth of a seat. The equity layers are already almost fully preserved by neutral maps (TCP $0.992$), which leaves pressure little to act on.
+
+\paragraph{The metric is a lever.} We also ran each collection with the split-count pressure rule \texttt{simple\_cs\_37\_5}, which uses the same acceptance rule but targets the number of split communities. The two rules preserve communities about equally well by the split-count measure: for resident submissions, both lower the split count from 58.5 to about 45. Their partisan effects still differ sharply (Figure~\ref{fig:metric}). Split-count pressure moves every collection toward Republicans ($-0.04$ to $-0.09$ seats). That direction holds in all seven elections for four of the five collections; for the economic layers the shift is near zero in some elections (e.g.\ $+0.001$ seats in the 2016 presidential race). TCP pressure on the same resident submissions moves $+0.24$ seats toward Democrats. The definitions suggest a mechanism: split count treats every community equally, so it rewards keeping many small communities whole, while TCP weights by population, so it rewards keeping the largest communities whole. Per-community split rates support the first half of this and complicate the second. Both rules keep about the same number of communities whole (13.5 vs.\ 13.4 fewer split communities per plan than neutral maps), and split count does slightly better on the 209 communities under 25{,}000 people (7.1 vs.\ 6.7). TCP's extra preservation is concentrated in a few large communities. The largest resident submission (435{,}000 people, in El Paso County) is split in 12\% of TCP-pressure plans, 23\% of split-count pressure plans, and 40\% of neutral plans, and two other El Paso County communities of about 115{,}000 people show the same pattern. These communities are politically mixed (45--50\% Democratic in 2020), so the seat difference does not come from the communities' own lean. A likely explanation, which we have not yet tested, is that keeping Colorado Springs whole constrains how the neighboring districts are drawn. Choosing a metric therefore implicitly chooses \emph{which} communities matter, much as choosing a collection does. On the enacted plan, the split-count pressure ensemble fits about as well as the TCP pressure ensemble: the enacted plan sits at the 53rd percentile of resident-submission TCP among split-count pressure plans, vs.\ the 36th under TCP pressure.
+
+\subsection{Robustness across elections}\label{sec:elections}
+Seat counts move only when some district sits near 50\%, so the size of each effect depends on the election used to score it (Figure~\ref{fig:elections}). The effect is largest under the 2020 presidential vote. Its \emph{direction} is stable across all seven races for the economic layers (every race toward Republicans, $-0.01$ to $-0.43$), the equity layers (toward Republicans, $-0.03$ to $-0.07$), and public-service districts (toward Democrats, $+0.02$ to $+0.29$). For resident submissions the large shift appears only in the 2020 presidential race ($+0.42$) and is within $\pm0.07$ elsewhere. The pressure chains repeat this pattern at about half the size (Figure~\ref{fig:pressureelections}). Public-service pressure favors Democrats and equity pressure favors Republicans in all seven races. Economic pressure favors Republicans in six of seven, and is $0.00$ under the 2016 presidential vote.
+
+\subsection{The enacted plan}\label{sec:enacted}
+The 2021 enacted congressional plan preserves resident-submitted communities better than 80\% of neutral plans. Under COI pressure on the same collection, it sits near the middle of the distribution (36th percentile) (Figure~\ref{fig:enacted}), consistent with a commission instructed to preserve the communities residents described. The same comparison shows what the commission did \emph{not} preserve: the enacted plan beats only 28\% of neutral plans on the equity layers and 44\% on the economic layers (Figure~\ref{fig:enactedpct}). Split-count pressure reproduces the enacted plan about as well as TCP pressure, so the data support ``the commission preserved communities,'' not ``the commission used TCP.''
+
+\subsection{Weights are a third lever}\label{sec:weights}
+Remark~\ref{rmk:weights} notes that population weights are a choice. Re-scoring the same plans with every community weighted equally shrinks the resident-submission effect from $+0.42$ to $+0.11$, and erases the public-service and combined-layer effects ($+0.01$). Dropping communities larger than one district halves the economic-layer effect, from $-0.43$ to $-0.20$ (Figure~\ref{fig:weights}). A principled weighting, for example from the volume or content of public testimony, is therefore not a detail. It determines which communities can move a plan's partisan outcome.
+
+\subsection{Communities too large to preserve}\label{sec:feasible}
+Applying the feasibility rule of Section~\ref{sec:methods} to the neutral ensemble halves the economic-layer selection effect ($-0.43 \to -0.20$) and leaves the combined-layer effect unchanged ($+0.38 \to +0.39$). The direction of the economic effect therefore does not depend on the Denver Basin. Its size roughly does.
+The pressure chains show the same pattern (Figure~\ref{fig:feasible}). We reran TCP pressure on the economic and combined layers with the Denver Basin removed from the objective (two seeds each, $750{,}000$ steps):
+
+\begin{center}
+\begin{tabular}{lcccc}
+\toprule
+ & \multicolumn{2}{c}{Pressure on all communities} & \multicolumn{2}{c}{Pressure on feasible ones only} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+Collection & feasible TCP & $\Delta$ D seats & feasible TCP & $\Delta$ D seats \\
+\midrule
+Economic layers & $0.964 \to 0.983$ & $-0.22 \pm 0.03$ & $0.964 \to 0.984$ & $-0.10 \pm 0.02$ \\
+All layers combined & $0.892 \to 0.928$ & $+0.08 \pm 0.02$ & $0.892 \to 0.930$ & $+0.15 \pm 0.03$ \\
+\bottomrule
+\end{tabular}
+
+\smallskip
+{\footnotesize ``Feasible TCP'' scores only the communities smaller than one district (neutral $\to$ pressure).}
+\end{center}
+
+Dropping the Basin from the objective costs nothing in preservation of the other communities: feasible TCP rises by the same amount either way. It does change the partisan effect. The economic-layer shift is cut in half ($-0.22 \to -0.10$, seeds $-0.09$ and $-0.12$), matching the neutral-selection result, and the combined-layer shift roughly doubles ($+0.08 \to +0.15$). Part of what looked like an effect of preserving economic communities was therefore an effect of chasing one community that no legal plan can keep whole. As with the full collection, the combined-layer gain is specific to the 2020 presidential race: in the other six elections both versions shift $0$ to $-0.05$ seats.
+
+% ---------------------------------------------------------------------
+\section{Discussion}\label{sec:discussion}
+Becker and Gold \cite{becker2022gameability} show that ambiguous redistricting criteria can be operationalized to favor almost any plan. We find three levers inside one criterion, ``preserve communities of interest'': which communities are recognized, which metric scores preservation, and how communities are weighted against one another. In Colorado's congressional map each lever alone is worth a quarter to almost half of a seat in expectation. No lever requires drawing an explicitly gerrymandered boundary. A plan can be the most community-preserving available under some defensible-sounding definition.
+
+\emph{What this means for TCP.} We do not claim TCP is a neutral metric; our results suggest none is. Under split-count pressure, the choice of collection matters less (every collection moves $-0.04$ to $-0.09$ seats) but the tilt is toward Republicans every time. Under TCP pressure, the collection matters more, in both directions. The case for TCP is transparency: it has a plain-language meaning (two members of a community, same district), it forgives the small boundary trims that equal population requires, and its weights are written down rather than implied. That makes the weighting a decision someone must state and defend. It also makes principled weights, for example from the volume or content of public testimony, a natural next step.
+
+\emph{Recommendations.} Commissions that apply a COI criterion should (i) publish the community data and the preservation metric they use; (ii) report preservation under several community definitions and metrics, not one; and (iii) evaluate partisan effects under several elections.
+
+\emph{Limitations.}
+\begin{itemize}
+  \item Population is assigned to COIs by area, not by census blocks.
+  \item COI-pressure chains are heuristic tilts, not samples from a stated distribution. For this reason our main evidence (Section~\ref{sec:cherry}) uses only neutral plans.
+  \item Results are for Congress with county preservation. Without county preservation, the community effects for our draft collections shrank to under $0.1$ seats. In the State Senate their direction is not consistent across elections, and our State House chains did not mix well enough to resolve effects of this size (Appendix).
+\end{itemize}
+
+% ---------------------------------------------------------------------
+% Figures for the sections above (upload from analysis/review/figures/src/ and figures/)
+\begin{figure}[H]\centering\includegraphics[width=0.9\linewidth]{Images/fig2_weight_concentration.pdf}
+\caption{Share of each collection's TCP controlled by its single largest community.}\label{fig:concentration}\end{figure}
+\begin{figure}[H]\centering\includegraphics[width=0.75\linewidth]{Images/fig3_front_range_basin.pdf}
+\caption{Precincts inside the Denver Basin oil and gas polygon: 4.4M people, 77\% of Colorado.}\label{fig:basin}\end{figure}
+\begin{figure}[H]\centering\includegraphics[width=0.85\linewidth]{Images/fig5_cherry_pick.pdf}
+\caption{Seat outcomes among all neutral plans and among the 1\% that best preserve resident-submitted or economic communities.}\label{fig:cherry}\end{figure}
+\begin{figure}[H]\centering\includegraphics[width=0.9\linewidth]{Images/fig4_seat_shift_congress.pdf}
+\caption{Change in expected Democratic seats (of 8) under mild TCP pressure toward each collection, relative to neutral plans. 2020 presidential vote, two-party rule. Bars: 95\% Monte Carlo intervals, two seeds pooled.}\label{fig:headline}\end{figure}
+\begin{figure}[H]\centering\includegraphics[width=0.9\linewidth]{Images/fig6_election_robustness.pdf}
+\caption{Pressure-chain seat change from Figure~\ref{fig:headline}, re-scored with seven statewide elections.}\label{fig:pressureelections}\end{figure}
+\begin{figure}[H]\centering\includegraphics[width=0.9\linewidth]{Images/fig11_metric_lever.pdf}
+\caption{Change in expected Democratic seats under pressure to raise TCP (filled) or to reduce the split count (hollow) for the same collection. 2020 presidential vote; bars are 95\% Monte Carlo intervals.}\label{fig:metric}\end{figure}
+\begin{figure}[H]\centering\includegraphics[width=0.9\linewidth]{Images/fig12_feasibility_rule.pdf}
+\caption{Change in expected Democratic seats when preserving every community in the collection (hollow) or only communities small enough to fit in one district (filled), which removes only the Denver Basin. Top 1\% of neutral plans by TCP, and TCP-pressure chains (95\% Monte Carlo intervals). 2020 presidential vote.}\label{fig:feasible}\end{figure}
+\begin{figure}[H]\centering\includegraphics[width=0.9\linewidth]{Images/fig9_selection_by_election.pdf}
+\caption{Change in Democratic seats among the 1\% best-preserving neutral plans, scored with seven statewide elections.}\label{fig:elections}\end{figure}
+\begin{figure}[H]\centering\includegraphics[width=0.85\linewidth]{Images/fig7_enacted_plan.pdf}
+\caption{Resident-submission TCP of neutral (gray) and COI-pressure (orange) plans. Black line: enacted 2021 plan.}\label{fig:enacted}\end{figure}
+\begin{figure}[H]\centering\includegraphics[width=0.9\linewidth]{Images/fig10_enacted_by_collection.pdf}
+\caption{Percent of neutral plans the enacted plan beats on each collection's TCP.}\label{fig:enactedpct}\end{figure}
+\begin{figure}[H]\centering\includegraphics[width=0.9\linewidth]{Images/fig8_weights_matter.pdf}
+\caption{The same selection as Table~\ref{tab:cherry} (TCP column) under three community weightings.}\label{fig:weights}\end{figure}

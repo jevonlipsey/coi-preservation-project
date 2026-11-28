@@ -27,8 +27,14 @@ def run_chain(
     gallery_dir,
     region_surcharge,
     position,
-    coi_map
+    coi_map,
+    seed=None
 ):
+    if seed is not None:
+        random.seed(seed)
+        import numpy as _np
+        _np.random.seed(seed)
+
     # load graph
     graph_path = Path(state) / "data" / f"{state}_{dist_level}_{coi_map}.json"
     if not graph_path.exists() and state == 'co':
@@ -89,6 +95,16 @@ def run_chain(
     start_step = 0
     clean_diff_lines = []
     reconstructed_assignment = None
+
+    parquet_path = csv_path.with_suffix(".parquet")
+    if parquet_path.exists():
+        import pyarrow.parquet as _pq
+        done = _pq.ParquetFile(parquet_path).metadata.num_rows
+        if done >= steps:
+            print(f"{log_prefix} Run already completed ({done:,}/{steps:,} steps, compacted to parquet). Skipping.")
+            return
+        # compacted chains are always complete; refuse to start fresh, which would delete the gallery
+        raise RuntimeError(f"{parquet_path} has {done:,}/{steps:,} rows; restore the CSV before resuming")
 
     if csv_path.exists() and base_path.exists():
         try:
@@ -192,6 +208,8 @@ def run_chain(
     updaters_dict = { 
         '_coi_state': scoring.coi_district_pops,
         '_partisan': scoring.partisan_data, 
+        '_partisan_2p': scoring.partisan_data_2p,
+        'dem_wins_2p': scoring.count_dem_wins_2p,
         'unweighted_tcp_score': scoring.calculate_unweighted_tcp,
         'weighted_tcp_score': scoring.calculate_weighted_tcp,
         'communities_split': scoring.communities_split,
@@ -268,7 +286,7 @@ def run_chain(
         metrics = scoring.collect_metrics(partition, [
             'weighted_tcp_score', 'unweighted_tcp_score', 'communities_split',
             'effective_splits', 'sr_entropy', 'shannon_entropy', 'even_splits',
-            'dem_wins', 'dem_share', 'cut_edges', 'county_split_count', 'county_fragments', 'community_fragments'
+            'dem_wins', 'dem_wins_2p', 'dem_share', 'cut_edges', 'county_split_count', 'county_fragments', 'community_fragments'
         ])
 
         row = {
@@ -282,6 +300,7 @@ def run_chain(
             'even_splits': metrics['even_splits'],
             'cut_edges': len(metrics['cut_edges']),
             'dem_wins': metrics['dem_wins'],
+            'dem_wins_2p': metrics['dem_wins_2p'],
             'accepted': is_accepted,
             'county_split_count': metrics['county_split_count'],
             'county_fragments': metrics['county_fragments'],
@@ -345,6 +364,7 @@ if __name__ == "__main__":
     parser.add_argument("--region_surcharge", type=str, default="{}")
     parser.add_argument("--position", type=int, default=0)
     parser.add_argument("--coi_map", type=str, default="graph")
+    parser.add_argument("--seed", type=int, default=None)
 
     args = parser.parse_args()
     
@@ -361,5 +381,6 @@ if __name__ == "__main__":
         gallery_dir=args.gallery_dir,
         region_surcharge=surcharge_dict,
         position=args.position,
-        coi_map=args.coi_map
+        coi_map=args.coi_map,
+        seed=args.seed
     )

@@ -389,17 +389,20 @@ def plot_dem_wins_distribution(df, initial_wins=None, enacted_data=None, steps_s
     plt.show()
 
 
-def plot_tcp_by_seat_count(df, enacted_data=None, desired_tcp=None):
-    n_districts = df.filter(like="dist_").shape[1]
+def plot_tcp_by_seat_count(df, enacted_data=None, desired_tcp=None, score_col="weighted_tcp_score"):
+    share_cols = [c for c in df.columns if c.startswith("dist_") and c.endswith("_dem_share")]
+    n_districts = len(share_cols)
     seats_with_data = [
         s for s in range(n_districts + 1) if len(df[df["dem_wins"] == s]) > 0
     ]
     data_to_plot = [
-        df[df["dem_wins"] == s]["weighted_tcp_score"] for s in seats_with_data
+        df[df["dem_wins"] == s][score_col] for s in seats_with_data
     ]
 
     plt.figure(figsize=(10, 6))
-    plt.boxplot(data_to_plot, tick_labels=seats_with_data)
+    tick_labels = [f"{s}\n(n={len(data):,})" for s, data in zip(seats_with_data, data_to_plot)]
+    bp = plt.boxplot(data_to_plot)
+    plt.xticks(ticks=range(1, len(tick_labels) + 1), labels=tick_labels)
 
     if enacted_data:
         colors = ["blue", "red", "green", "purple"]
@@ -423,7 +426,8 @@ def plot_tcp_by_seat_count(df, enacted_data=None, desired_tcp=None):
     plt.xlabel("Dem Seats Won")
     plt.ylabel("TCP Score")
     plt.title("Distribution of TCP Scores by Seat Count")
-    plt.legend()
+    if plt.gca().get_legend_handles_labels()[0]:
+        plt.legend()
     plt.show()
 
 
@@ -434,7 +438,8 @@ def plot_partisan_shift(df, score_col="weighted_tcp_score", top_q=0.80, bottom_q
     high_maps = df[df[score_col] >= top_cutoff]
     low_maps = df[df[score_col] <= bottom_cutoff]
 
-    n_districts = df.filter(like="dist_").shape[1]
+    share_cols = [c for c in df.columns if c.startswith("dist_") and c.endswith("_dem_share")]
+    n_districts = len(share_cols)
     share_cols = [f"dist_{i}_dem_share" for i in range(1, n_districts + 1)]
 
     data_high = [high_maps[col] for col in share_cols]
