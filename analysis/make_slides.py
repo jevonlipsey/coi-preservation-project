@@ -239,7 +239,87 @@ def collection_maps():
     shutil.copy(OUT / 'slide0_collections.pdf', figstyle.OUT / 'fig17_collection_maps.pdf')
 
 
-SLIDES = {'collections': collection_maps, 'swing': swing_district, 'importance': importance, 'formula': formula, 'close': close_elections}
+# toy examples: square state, circle communities
+def _state(ax, title_):
+    ax.add_patch(plt.Rectangle((0, 0), 10, 10, facecolor='white', edgecolor=INK, linewidth=2.5))
+    ax.set_xlim(-0.3, 10.3); ax.set_ylim(-0.3, 10.3); ax.set_aspect('equal'); ax.set_axis_off()
+    ax.set_title(title_, fontsize=19, color=INK, pad=8)
+
+
+def _seg_offset(frac):
+    """distance from a unit circle's centre to a chord cutting off `frac` of its area"""
+    from scipy.optimize import brentq
+    seg = lambda d: (np.arccos(d) - d * np.sqrt(1 - d * d)) / np.pi
+    return brentq(lambda d: seg(d) - frac, 0, 1)
+
+
+def toy_metrics():
+    from matplotlib.patches import Circle
+    fig, axes = plt.subplots(1, 3, figsize=(13.33, 7.5))
+    fig.subplots_adjust(left=0.02, right=0.98, top=0.76, bottom=0.36, wspace=0.08)
+    title(fig, 'What each metric sees when one community is split', 'One community (green) in a state with district lines (black)')
+    R, cx, cy = 3.2, 5, 5
+    cases = [('Small nibble (95/5)', [0.95, 0.05]), ('Cut in half (50/50)', [0.5, 0.5]), ('Cut in four (25/25/25/25)', [0.25] * 4)]
+    for ax, (lab, x) in zip(axes, cases):
+        _state(ax, lab)
+        ax.add_patch(Circle((cx, cy), R, facecolor='#00b894', alpha=0.45, edgecolor='#00896e', linewidth=2))
+        if len(x) == 2 and x[1] < 0.5:
+            xl = cx + R * _seg_offset(x[1]); ax.plot([xl, xl], [0, 10], color=INK, lw=3)
+        elif len(x) == 2:
+            ax.plot([cx, cx], [0, 10], color=INK, lw=3)
+        else:
+            ax.plot([cx, cx], [0, 10], color=INK, lw=3); ax.plot([0, 10], [cy, cy], color=INK, lw=3)
+        x = np.array(x); tcp = (x ** 2).sum(); sh = -(x * np.log2(x)).sum()
+        rows = [('Split count', 'split' if len(x) > 1 else 'whole'), ('Fragments', f'{len(x)}'),
+                ('Shannon entropy', f'{sh:.2f} bits'), ('TCP', f'{tcp:.2f}')]
+        for k, (rl, rv) in enumerate(rows):
+            yy = -0.12 - k * 0.11
+            ax.text(0.08, yy, rl, transform=ax.transAxes, fontsize=16, color=INK2, va='center')
+            ax.text(0.92, yy, rv, transform=ax.transAxes, fontsize=17, color=INK if rl != 'TCP' else '#c8541c', va='center', ha='right',
+                    fontweight='bold' if rl == 'TCP' else 'normal')
+        ax.text(0.5, -0.6, f'{tcp:.0%} chance two members share a district', transform=ax.transAxes, fontsize=14.5,
+                color='#c8541c', ha='center', va='center')
+    fig.text(0.5, 0.03, 'Split count sees no difference among the three. Fragments can\'t tell a nibble from a clean cut. Entropy and TCP grade the damage; TCP says it in plain language.',
+             ha='center', fontsize=13.5, color=INK2)
+    save(fig, 'slide_toy_metrics')
+
+
+def toy_weights():
+    from matplotlib.patches import Circle
+    fig, axes = plt.subplots(1, 2, figsize=(13.33, 7.5))
+    fig.subplots_adjust(left=0.03, right=0.6, top=0.8, bottom=0.08, wspace=0.08)
+    title(fig, 'Which plan preserves communities better?', 'One large community (600,000 people) and three small ones (50,000 each); two districts')
+    big = (3.0, 5.0, 2.6); small = [(7.6, 8.0, 0.95), (7.6, 5.0, 0.95), (7.6, 2.0, 0.95)]
+    for ax, (lab, xl) in zip(axes, [('Plan A', 7.6), ('Plan B', 3.0)]):
+        _state(ax, lab)
+        ax.add_patch(plt.Rectangle((0, 0), xl, 10, facecolor='#f2f2f2', edgecolor='none'))
+        ax.add_patch(plt.Rectangle((0, 0), 10, 10, facecolor='none', edgecolor=INK, linewidth=2.5))
+        ax.add_patch(Circle(big[:2], big[2], facecolor='#00b894', alpha=0.45, edgecolor='#00896e', linewidth=2))
+        ax.text(big[0] - 1.2, big[1], '600k', ha='center', va='center', fontsize=17, color=INK)
+        for c in small:
+            ax.add_patch(Circle(c[:2], c[2], facecolor='#f2a600', alpha=0.55, edgecolor='#b87e00', linewidth=2))
+            ax.text(c[0] + 1.25, c[1], '50k', ha='left', va='center', fontsize=13, color=INK2)
+        ax.plot([xl, xl], [0, 10], color=INK, lw=3.5)
+        ax.text(0.5, -0.05, 'keeps the big one whole,\ncuts the three small ones in half' if lab == 'Plan A' else 'cuts the big one in half,\nkeeps the three small ones whole',
+                transform=ax.transAxes, ha='center', va='top', fontsize=14, color=INK2)
+    tcpA_pop = (600 * 1 + 150 * 0.5) / 750; tcpB_pop = (600 * 0.5 + 150 * 1) / 750
+    tcpA_eq = (1 + 3 * 0.5) / 4; tcpB_eq = (0.5 + 3) / 4
+    rows = [('Communities split', '3', '1', 'B'), ('TCP, population weights', f'{tcpA_pop:.2f}', f'{tcpB_pop:.2f}', 'A'),
+            ('TCP, equal weights', f'{tcpA_eq:.2f}', f'{tcpB_eq:.2f}', 'B')]
+    x0 = 0.63
+    fig.text(x0 + 0.21, 0.72, 'Plan A', fontsize=17, color=INK, ha='center'); fig.text(x0 + 0.3, 0.72, 'Plan B', fontsize=17, color=INK, ha='center')
+    for k, (rl, va, vb, win) in enumerate(rows):
+        yy = 0.62 - k * 0.12
+        fig.text(x0, yy, rl, fontsize=16, color=INK, va='center')
+        for xx, v, who in [(x0 + 0.21, va, 'A'), (x0 + 0.3, vb, 'B')]:
+            fig.text(xx, yy, v, fontsize=18, ha='center', va='center', color=INK if who == win else INK2,
+                     fontweight='bold' if who == win else 'normal',
+                     bbox=dict(facecolor='#fde7d9' if who == win else 'white', edgecolor='none', pad=5))
+    fig.text(x0, 0.2, 'The answer depends on how much\neach community counts. Someone\nhas to choose, and TCP makes\nthat choice a stated number.', fontsize=15.5, color=INK, va='top')
+    save(fig, 'slide_toy_weights')
+
+
+SLIDES = {'toy_metrics': toy_metrics, 'toy_weights': toy_weights, 'collections': collection_maps, 'swing': swing_district, 'importance': importance, 'formula': formula, 'close': close_elections}
 if __name__ == '__main__':
     for k in (sys.argv[1:] or SLIDES):
         SLIDES[k]()
