@@ -149,30 +149,33 @@ def formula():
 def close_elections():
     neu, _ = neutral()
     comp = pd.read_parquet('data/derived/clean/competitiveness.parquet').groupby('election').n_within_2pts.mean()
-    r = top(neu, 'src_resident__tcp')
-    sw = {e: r[f'dem_{e}'].mean() - top(neu, 'src_economic__tcp')[f'dem_{e}'].mean() for e in EL}
-    sw2 = {e: r[f'dem_{e}'].mean() - top(neu, 'src_economic__tcp_small')[f'dem_{e}'].mean() for e in EL}
+    grp = {'res': top(neu, 'src_resident__tcp'), 'eco': top(neu, 'src_economic__tcp'), 'eco2': top(neu, 'src_economic__tcp_small')}
+    d = {k: {e: g[f'dem_{e}'].mean() - neu[f'dem_{e}'].mean() for e in EL} for k, g in grp.items()}
     order = sorted(EL, key=lambda e: comp[e])
     fig, ax = plt.subplots(figsize=(13.33, 7.5))
-    fig.subplots_adjust(left=0.36, right=0.93, top=0.74, bottom=0.17)
-    title(fig, 'Seat swing from the choice of communities, by election',
-          'Best 1% of legal maps for resident submissions minus best 1% for economic layers')
+    fig.subplots_adjust(left=0.33, right=0.86, top=0.74, bottom=0.17)
+    title(fig, 'Change in expected Democratic seats, by election',
+          'Best 1% of legal maps for each collection, relative to all legal maps; elections ordered by how close they are')
     y = np.arange(len(order))
+    ax.axvline(0, color=INK2, lw=1.2)
     for yi, e in zip(y, order):
-        ax.barh(yi + 0.17, sw[e], height=0.32, color=COL['src_economic'])
-        ax.barh(yi - 0.17, sw2[e], height=0.32, color=LIGHT['src_economic'])
-        ax.text(max(sw[e], 0) + 0.012, yi + 0.17, f'{sw[e]:+.2f}', va='center', fontsize=14, color=INK)
-        ax.text(max(sw2[e], 0) + 0.012, yi - 0.17, f'{sw2[e]:+.2f}', va='center', fontsize=14, color=INK2)
-        ax.text(-0.02, yi + 0.12, EL[e], transform=ax.get_yaxis_transform(), ha='right', va='center', fontsize=17, color=INK)
+        r, c, c2 = d['res'][e], d['eco'][e], d['eco2'][e]
+        ax.plot([c, r], [yi, yi], color='#d9d9d9', lw=7, solid_capstyle='round', zorder=1)
+        ax.scatter(c2, yi, s=170, facecolor='white', edgecolor=COL['src_economic'], linewidth=2.2, zorder=3)
+        ax.scatter(c, yi, s=220, color=COL['src_economic'], zorder=4)
+        ax.scatter(r, yi, s=220, color=COL['src_resident'], zorder=4)
+        ax.text(1.02, yi, f'{r - c:.2f}', transform=ax.get_yaxis_transform(), va='center', fontsize=17, color=INK)
+        ax.text(-0.02, yi + 0.13, EL[e], transform=ax.get_yaxis_transform(), ha='right', va='center', fontsize=17, color=INK)
         ax.text(-0.02, yi - 0.24, f'{comp[e]:.1f} districts within 2 points of 50%', transform=ax.get_yaxis_transform(),
                 ha='right', va='center', fontsize=13, color=INK2)
-    ax.axvline(0, color=INK2, lw=1)
-    ax.set_yticks([]); ax.set_xlim(-0.1, 1.0); ax.spines['left'].set_visible(False)
-    ax.set_xlabel('Seat swing (positive = resident submissions give Democrats more seats)', fontsize=15, color=INK2)
-    fig.legend([plt.Rectangle((0, 0), 1, 1, color=COL['src_economic']), plt.Rectangle((0, 0), 1, 1, color=LIGHT['src_economic'])],
-               ['Economic layers with the Denver Basin', 'Economic layers without the Denver Basin'], loc='lower center', ncol=2,
-               fontsize=14, bbox_to_anchor=(0.6, 0.01))
-    ax.text(0.97, 0.03, 'more competitive elections at the top', transform=ax.transAxes, ha='right', fontsize=13, color=INK2)
+    ax.text(1.02, len(order) - 0.45, 'gap\n(seats)', transform=ax.get_yaxis_transform(), va='bottom', fontsize=13, color=INK2)
+    ax.set_yticks([]); ax.set_xlim(-0.5, 0.5); ax.spines['left'].set_visible(False)
+    ax.set_xlabel('Democratic seats, relative to all legal maps', fontsize=15, color=INK2)
+    ax.text(-0.49, len(order) - 0.45, '◀ more Republican', color=REP, fontsize=14); ax.text(0.49, len(order) - 0.45, 'more Democratic ▶', color=DEM, fontsize=14, ha='right')
+    fig.legend([plt.Line2D([], [], ls='', marker='o', ms=13, color=COL['src_resident']), plt.Line2D([], [], ls='', marker='o', ms=13, color=COL['src_economic']),
+                plt.Line2D([], [], ls='', marker='o', ms=12, mfc='white', mec=COL['src_economic'], mew=2)],
+               ['Resident submissions', 'Economic layers', 'Economic layers without the Denver Basin'], loc='lower center', ncol=3,
+               fontsize=14, bbox_to_anchor=(0.55, 0.01))
     save(fig, 'slide4_close_elections')
 
 
