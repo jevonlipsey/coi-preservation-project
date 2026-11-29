@@ -11,6 +11,9 @@ import make_figures as MF
 setup()
 plt.rcParams.update({'font.size': 18, 'xtick.labelsize': 16, 'ytick.labelsize': 18})
 OUT = figstyle.OUT / 'slides'; OUT.mkdir(parents=True, exist_ok=True)
+COL = {'src_resident': '#00b894', 'src_public_services': '#f2a600', 'src_equity': '#ee7fac', 'src_economic': '#6a4ce2',
+       'src_composite': '#555555'}
+LIGHT = {'src_resident': '#8fdcc9', 'src_economic': '#b3a6ee'}
 EL = {'PRE20': '2020 President', 'USS20': '2020 Senate', 'GOV18': '2018 Governor', 'SOS18': '2018 Sec. of State',
       'ATG18': '2018 Atty General', 'PRE16': '2016 President', 'USS16': '2016 Senate'}
 
@@ -45,13 +48,14 @@ def enacted_cd8():
 # 1. the swing district sits within a point or two of 50%
 def swing_district():
     neu, _ = neutral()
-    pts = [('Typical legal map', neu.r4.mean(), NEUTRAL),
-           ('Maps that best preserve\nresident submissions', top(neu, 'src_resident__tcp').r4.mean(), '#f47230'),
-           ('Maps that best preserve\neconomic layers', top(neu, 'src_economic__tcp').r4.mean(), '#5b3fb8'),
-           ('Enacted 2021 map (CO-8)', enacted_cd8(), ENACTED)]
+    pts = [('All legal maps (average)', neu.r4.mean(), NEUTRAL),
+           ('Best 1% for resident submissions', top(neu, 'src_resident__tcp').r4.mean(), COL['src_resident']),
+           ('Best 1% for economic layers', top(neu, 'src_economic__tcp').r4.mean(), COL['src_economic']),
+           ('The actual 2021 map (CO-8)', enacted_cd8(), ENACTED)]
     fig, ax = plt.subplots(figsize=(13.33, 7.5))
-    fig.subplots_adjust(left=0.05, right=0.95, top=0.72, bottom=0.2)
-    title(fig, 'Swing-district vote share', 'Democratic share of the two-party vote in the 4th most Republican district, 2020 presidential vote')
+    fig.subplots_adjust(left=0.3, right=0.95, top=0.72, bottom=0.2)
+    title(fig, 'Democratic vote share in the swing district',
+          'The 4th most Republican of 8 districts (CO-8 on the real map), 2020 presidential vote')
     ax.axvspan(47.5, 50, color=REP, alpha=0.07); ax.axvspan(50, 53.5, color=DEM, alpha=0.07)
     ax.axvline(50, color=INK, lw=2)
     ax.text(48.75, 4.55, 'Republican wins the seat', ha='center', fontsize=17, color=REP)
@@ -61,12 +65,12 @@ def swing_district():
         ax.plot([47.5, 53.5], [y, y], color='#ececec', lw=1, zorder=1)
         ax.scatter(100 * v, y, s=420, color=col, zorder=3, edgecolor='white', linewidth=2)
         ax.text(100 * v + (-0.12 if v < 0.5 else 0.12), y + 0.28, f'{100 * v:.1f}%', fontsize=18, color=INK, ha='right' if v < 0.5 else 'left')
-        ax.text(47.45, y, lab, fontsize=16, color=INK, ha='right', va='center')
+        ax.text(47.4, y, lab, fontsize=16, color=INK, ha='right', va='center')
     ax.set_xlim(47.5, 53.5); ax.set_ylim(0.2, 4.9)
     ax.set_xticks(range(48, 54)); ax.set_xticklabels([f'{v}%' for v in range(48, 54)])
     ax.set_yticks([]); ax.spines['left'].set_visible(False)
-    fig.subplots_adjust(left=0.27)
-    fig.text(0.5, 0.06, 'In 2024 the real CO-8 race was decided by 0.8 points (49.0% to 48.2%).', ha='center', fontsize=16, color=INK2)
+    fig.text(0.5, 0.075, '"Best 1%": the 1% of 1.18 million legal maps that keep that collection\'s communities together best (TCP).', ha='center', fontsize=15, color=INK2)
+    fig.text(0.5, 0.035, 'In 2024 the real CO-8 race was decided by 0.8 points (49.0% to 48.2%).', ha='center', fontsize=15, color=INK2)
     save(fig, 'slide1_swing_district')
 
 
@@ -74,21 +78,23 @@ def swing_district():
 def importance():
     neu, _ = neutral(); base = neu.dem_PRE20.mean()
     eff = lambda col: top(neu, col).dem_PRE20.mean() - base
-    bars = [('Resident submissions,\nweighted by population', eff('src_resident__tcp'), '#f47230'),
-            ('Resident submissions,\nevery community equal', eff('src_resident__tcp_eqcoi'), '#f7a77f'),
-            ('Economic layers,\nwithout the Denver Basin', eff('src_economic__tcp_small'), '#9d8ad8'),
-            ('Economic layers,\nall communities', eff('src_economic__tcp'), '#5b3fb8')]
+    bars = [('Resident submissions', 'big communities count more (population weights)', eff('src_resident__tcp'), COL['src_resident']),
+            ('Resident submissions', 'every community counts the same', eff('src_resident__tcp_eqcoi'), LIGHT['src_resident']),
+            ('Economic layers', 'without the Denver Basin', eff('src_economic__tcp_small'), LIGHT['src_economic']),
+            ('Economic layers', 'all communities', eff('src_economic__tcp'), COL['src_economic'])]
     fig, ax = plt.subplots(figsize=(13.33, 7.5))
-    fig.subplots_adjust(left=0.33, right=0.9, top=0.74, bottom=0.14)
-    title(fig, 'Change in expected Democratic seats', 'Best 1% of legal maps at preserving each set of communities, 2020 presidential vote')
+    fig.subplots_adjust(left=0.38, right=0.92, top=0.74, bottom=0.16)
+    title(fig, 'Change in expected Democratic seats', 'Best 1% of 1.18 million legal maps at keeping each set of communities together (TCP), 2020 presidential vote')
     y = np.arange(len(bars))[::-1]
     ax.axvline(0, color=INK2, lw=1.5)
-    for yi, (lab, v, col) in zip(y, bars):
+    for yi, (lab, sub, v, col) in zip(y, bars):
         ax.barh(yi, v, height=0.6, color=col)
         ax.text(v + (0.015 if v > 0 else -0.015), yi, f'{v:+.2f}', va='center', ha='left' if v > 0 else 'right', fontsize=20, color=INK)
-    ax.set_yticks(y); ax.set_yticklabels([b[0] for b in bars], fontsize=17); ax.tick_params(axis='y', length=0)
-    ax.set_xlim(-0.55, 0.55); ax.spines['left'].set_visible(False)
+        ax.text(-0.02, yi + 0.1, lab, transform=ax.get_yaxis_transform(), ha='right', va='bottom', fontsize=18, color=INK)
+        ax.text(-0.02, yi - 0.05, sub, transform=ax.get_yaxis_transform(), ha='right', va='top', fontsize=14.5, color=INK2)
+    ax.set_yticks([]); ax.set_xlim(-0.55, 0.55); ax.spines['left'].set_visible(False)
     ax.set_xlabel('Democratic seats, relative to all legal maps (4.69 of 8)', fontsize=16, color=INK2)
+    ax.text(-0.54, 3.55, '◀ more Republican', color=REP, fontsize=15); ax.text(0.54, 3.55, 'more Democratic ▶', color=DEM, fontsize=15, ha='right')
     save(fig, 'slide2_importance')
 
 
@@ -114,13 +120,13 @@ def formula():
     p_tcp, _ = pressure_effect('tcp', 'simple_37_5', 'src_resident', base)
     p_eq, prov = pressure_effect('tcp_eq', 'simple_eq_37_5', 'src_resident', base)
     p_cs, _ = pressure_effect('cs', 'simple_cs_37_5', 'src_resident', base)
-    groups = [('Picking the best 1%\nof legal maps', [sel['tcp'], sel['tcp_eqcoi'], sel['cs']]),
-              ('A mapmaker\noptimizing the score', [p_tcp, p_eq, p_cs])]
+    groups = [('Choosing from random maps\n(best 1% of 1.18M legal maps)', [sel['tcp'], sel['tcp_eqcoi'], sel['cs']]),
+              ('Drawing toward a higher score\n(chain that steers the map)', [p_tcp, p_eq, p_cs])]
     labs = ['TCP, population weights', 'TCP, equal weights', 'Split count (equal weights)']
     cols = ['#f47230', '#f9c4a6', 'white']
     fig, ax = plt.subplots(figsize=(13.33, 7.5))
     fig.subplots_adjust(left=0.08, right=0.97, top=0.74, bottom=0.2)
-    title(fig, 'Change in expected Democratic seats, resident submissions', 'Three ways to score preservation, under two ways of choosing maps (2020 presidential vote)')
+    title(fig, 'Change in expected Democratic seats, resident submissions', 'Three ways to score preservation, under two ways a commission could use the score (2020 presidential vote)')
     w = 0.26
     for gi, (gl, vals) in enumerate(groups):
         for k, (v, c) in enumerate(zip(vals, cols)):
@@ -142,18 +148,30 @@ def formula():
 def close_elections():
     neu, _ = neutral()
     comp = pd.read_parquet('data/derived/clean/competitiveness.parquet').groupby('election').n_within_2pts.mean()
-    sw = {e: abs(top(neu, 'src_resident__tcp')[f'dem_{e}'].mean() - top(neu, 'src_economic__tcp')[f'dem_{e}'].mean()) for e in EL}
+    r = top(neu, 'src_resident__tcp')
+    sw = {e: r[f'dem_{e}'].mean() - top(neu, 'src_economic__tcp')[f'dem_{e}'].mean() for e in EL}
+    sw2 = {e: r[f'dem_{e}'].mean() - top(neu, 'src_economic__tcp_small')[f'dem_{e}'].mean() for e in EL}
     order = sorted(EL, key=lambda e: comp[e])
     fig, ax = plt.subplots(figsize=(13.33, 7.5))
-    fig.subplots_adjust(left=0.27, right=0.92, top=0.74, bottom=0.14)
-    title(fig, 'Seat swing from the choice of communities, by election', 'Resident submissions vs. economic layers; elections ordered by how many districts are near 50%')
+    fig.subplots_adjust(left=0.36, right=0.93, top=0.74, bottom=0.17)
+    title(fig, 'Seat swing from the choice of communities, by election',
+          'Best 1% of legal maps for resident submissions minus best 1% for economic layers')
     y = np.arange(len(order))
     for yi, e in zip(y, order):
-        ax.barh(yi, sw[e], height=0.62, color='#f47230' if e == 'PRE20' else '#c9c9c9')
-        ax.text(sw[e] + 0.012, yi, f'{sw[e]:.2f} seats', va='center', fontsize=17, color=INK)
-    ax.set_yticks(y); ax.set_yticklabels([EL[e] for e in order], fontsize=17); ax.tick_params(axis='y', length=0)
-    ax.set_xlim(0, 1.0); ax.spines['left'].set_visible(False); ax.set_xticks([])
-    ax.text(0.5, -0.11, 'More competitive elections at the top', transform=ax.transAxes, ha='center', fontsize=16, color=INK2)
+        ax.barh(yi + 0.17, sw[e], height=0.32, color='#555555')
+        ax.barh(yi - 0.17, sw2[e], height=0.32, color='#b5b5b5')
+        ax.text(max(sw[e], 0) + 0.012, yi + 0.17, f'{sw[e]:+.2f}', va='center', fontsize=14, color=INK)
+        ax.text(max(sw2[e], 0) + 0.012, yi - 0.17, f'{sw2[e]:+.2f}', va='center', fontsize=14, color=INK2)
+        ax.text(-0.02, yi + 0.12, EL[e], transform=ax.get_yaxis_transform(), ha='right', va='center', fontsize=17, color=INK)
+        ax.text(-0.02, yi - 0.24, f'{comp[e]:.1f} districts within 2 points of 50%', transform=ax.get_yaxis_transform(),
+                ha='right', va='center', fontsize=13, color=INK2)
+    ax.axvline(0, color=INK2, lw=1)
+    ax.set_yticks([]); ax.set_xlim(-0.1, 1.0); ax.spines['left'].set_visible(False)
+    ax.set_xlabel('Seat swing (positive = resident submissions give Democrats more seats)', fontsize=15, color=INK2)
+    fig.legend([plt.Rectangle((0, 0), 1, 1, color='#555555'), plt.Rectangle((0, 0), 1, 1, color='#b5b5b5')],
+               ['Economic layers with the Denver Basin', 'Economic layers without the Denver Basin'], loc='lower center', ncol=2,
+               fontsize=14, bbox_to_anchor=(0.6, 0.01))
+    ax.text(0.97, 0.03, 'more competitive elections at the top', transform=ax.transAxes, ha='right', fontsize=13, color=INK2)
     save(fig, 'slide4_close_elections')
 
 

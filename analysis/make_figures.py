@@ -23,6 +23,7 @@ if SET == 'src':
 if SET == 'orig':  # the draft's 8 collections; superseded by SET=src (figures/)
     figstyle.OUT = figstyle.OUT / 'archive' / 'draft_collections'; figstyle.OUT.mkdir(parents=True, exist_ok=True)
 _cache = {}
+COLL_COL = {'src_resident': '#00b894', 'src_public_services': '#f2a600', 'src_equity': '#ee7fac', 'src_economic': '#6a4ce2', 'src_composite': '#555555'}
 
 
 DENSE = 'data/derived/replay_src_thin10'   # neutral chains replayed every 10th step (10x denser); used when present
@@ -291,9 +292,9 @@ def fig_enacted():
 def fig_weights():
     df, _ = replay()
     neu = df[df.objective == 'neutral']; base = neu.dem_PRE20.mean()
-    W = [('tcp', 'By population (TCP as used)', '#3d3d3d'),
-         ('tcp_eqcoi', 'Every community equal', '#9c9c9c'),
-         ('tcp_small', 'Drop communities bigger than a district', '#d0d0d0')]
+    W = [('tcp', 'Population weights', '#f47230'),
+         ('tcp_eqcoi', 'Every community equal', '#f9c4a6'),
+         ('tcp_small', 'Drop communities bigger than a district', 'white')]
     fig, ax = plt.subplots(figsize=(12, 6))
     fig.subplots_adjust(left=0.27, right=0.9, top=0.72, bottom=0.14)
     header(fig, 'Selection effect under three community weightings', 'Change in Democratic seats among the 1% of neutral maps that best preserve each collection')
@@ -303,7 +304,7 @@ def fig_weights():
         for yi, m in zip(y, ORDER):
             v = neu[f'{m}__{key}']; d = neu[v >= v.quantile(0.99)].dem_PRE20.mean() - base
             yy = yi + (1 - k) * h
-            ax.barh(yy, d, height=h - 0.04, color=col, edgecolor='#555555' if k == 2 else col, lw=0.6, label=lab if yi == y[0] else None)
+            ax.barh(yy, d, height=h - 0.04, color=col, edgecolor='#f47230', lw=1.2, label=lab if yi == y[0] else None)
             ax.text(d + (0.012 if d >= 0 else -0.012), yy, f'{d:+.2f}', va='center', ha='left' if d >= 0 else 'right', fontsize=10.5, color=INK)
     ylabels(ax, ORDER, y)
     ax.set_xlim(-0.6, 0.6); ax.spines['left'].set_visible(False)
@@ -347,7 +348,7 @@ def fig_enacted_percentiles():
     y = np.arange(len(ORDER))[::-1]
     ax.axvline(50, color=NEUTRAL, lw=1.5, ls='--')
     for yi, m, p in zip(y, ORDER, pct):
-        ax.barh(yi, p, height=0.55, color=ENACTED if p >= 50 else '#bdbdbd')
+        ax.barh(yi, p, height=0.55, color=COLL_COL.get(m, ENACTED), alpha=1 if p >= 50 else 0.45)
         ax.text(p + 1.2, yi, f'{p:.0f}%', va='center', fontsize=13, fontweight='bold', color=INK, zorder=5,
                 bbox=dict(facecolor='white', edgecolor='none', pad=1.5))
     ylabels(ax, ORDER, y); ax.set_xlim(0, 100); ax.spines['left'].set_visible(False)
