@@ -1,5 +1,5 @@
-"""Shared look for every poster/paper figure. One meaning per color, used the same way everywhere.
-Titles are short and centered; detail lives in the captions (POSTER.md)."""
+"""Shared look for every paper/poster figure: Times New Roman, plain descriptive titles, one meaning per color.
+Interpretation belongs in the captions, not the titles."""
 import matplotlib as mpl
 import matplotlib.pyplot as plt
 from pathlib import Path
@@ -27,7 +27,7 @@ ORDER = ['superclean', 'community', 'all_maps', 'economy']   # the four collecti
 
 def setup():
     mpl.rcParams.update({
-        'font.family': 'DejaVu Sans', 'font.size': 12, 'axes.labelsize': 12, 'axes.labelcolor': INK,
+        'font.family': ['Times New Roman', 'STIXGeneral', 'DejaVu Sans'], 'mathtext.fontset': 'stix', 'font.size': 12, 'axes.labelsize': 12, 'axes.labelcolor': INK,
         'xtick.color': INK2, 'ytick.color': INK, 'xtick.labelsize': 11, 'ytick.labelsize': 12,
         'axes.edgecolor': '#bbbbbb', 'axes.spines.top': False, 'axes.spines.right': False,
         'legend.frameon': False, 'legend.fontsize': 11, 'figure.dpi': 110, 'savefig.dpi': 300,
@@ -35,11 +35,11 @@ def setup():
     })
 
 
-def header(fig, title, sub=None, top=0.97):
-    """Centered on the whole figure. Keep titles to ~6 words."""
-    fig.text(0.5, top, title, ha='center', va='top', fontsize=17, fontweight='bold', color=INK)
+def header(fig, title, sub=None, top=0.97, gap=0.075):
+    """Centered on the whole figure. A plain description of what is plotted; no claims."""
+    fig.text(0.5, top, title, ha='center', va='top', fontsize=17, color=INK)
     if sub:
-        fig.text(0.5, top - 0.075, sub, ha='center', va='top', fontsize=12, color=INK2)
+        fig.text(0.5, top - gap, sub, ha='center', va='top', fontsize=12, color=INK2)
 
 
 def save(fig, name):

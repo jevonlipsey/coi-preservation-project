@@ -8,6 +8,6 @@ export MAPS=src_resident,src_public_services,src_equity,src_economic,src_composi
 for obj in ${@:-tcp cs}; do
   OBJ=$obj CHAINMAP='src_*' NPROC=${NPROC:-6} python analysis/replay.py data/derived/replay_src cog 55 100
 done
-python analysis/metric_selection.py && SET=src python analysis/make_figures.py concentration cherry weights selection_elections enacted_pct headline elections enacted metric_lever choices feasible seat_odds metric_heatmap pivotal competitiveness
+python analysis/metric_selection.py && SET=src python analysis/make_figures.py concentration cherry weights selection_elections enacted_pct headline elections enacted metric_lever choices feasible seat_odds metric_heatmap metric_basin pivotal competitiveness
 python analysis/build_clean.py   # analysis-ready dataset (see docs/DATA.md)
 echo "finish_src done"

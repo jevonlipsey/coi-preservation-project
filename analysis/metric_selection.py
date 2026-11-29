@@ -8,13 +8,18 @@ EL = ['PRE20', 'USS20', 'GOV18', 'SOS18', 'ATG18', 'PRE16', 'USS16']
 METRICS = [('tcp', 'TCP (population-weighted)', True), ('tcp_eqcoi', 'TCP (every community equal)', True),
            ('cs', 'Split count', False), ('frag', 'Fragments', False), ('se', 'Shannon entropy', False),
            ('sre', 'Square-root entropy', False), ('effs', 'Effective splits', False)]
-COLLS = ['src_resident', 'src_public_services', 'src_equity', 'src_economic', 'src_composite']
+COLLS = ['src_resident', 'src_public_services', 'src_equity', 'src_economic', 'src_composite', 'src_economic_small', 'src_composite_small']
 
 
 def load():
     dense = glob.glob('data/derived/replay_src_thin10/cog_c55_neutral_*.parquet')   # every 10th step, when present
     files = dense or glob.glob('data/derived/replay_src/cog_c55_neutral_*.parquet')
     df = pd.concat([pd.read_parquet(f) for f in files], ignore_index=True)
+    small = glob.glob('data/derived/replay_src_thin10_small/cog_c55_neutral_*.parquet')   # Basin-free collections (feasibility rule)
+    if dense and small:
+        sm = pd.concat([pd.read_parquet(f) for f in small], ignore_index=True)
+        keep = ['chain_map', 'rep', 'idx'] + [c for c in sm if c.startswith(('src_composite_small__', 'src_economic_small__'))]
+        df = df.merge(sm[keep], on=['chain_map', 'rep', 'idx'], how='left', validate='one_to_one')
     df = df[df.idx >= 10000].reset_index(drop=True)
     df['chain'] = df.chain_map + '_' + df.rep.astype(str)
     return df
@@ -29,7 +34,7 @@ def effect(d, col, hi):
 if __name__ == '__main__':
     df = load(); chains = df.chain.unique(); rng = np.random.default_rng(0)
     idx = {c: np.flatnonzero(df.chain.to_numpy() == c) for c in chains}
-    combos = [(coll, m, lab, hi) for coll in COLLS for m, lab, hi in METRICS]
+    combos = [(coll, m, lab, hi) for coll in COLLS for m, lab, hi in METRICS if f'{coll}__{m}' in df]
     est = {k[:2]: effect(df, f'{k[0]}__{k[1]}', k[3]) for k in combos}
     boots = {k[:2]: [] for k in combos}
     for b in range(200):                     # resample whole chains: within-chain plans are correlated

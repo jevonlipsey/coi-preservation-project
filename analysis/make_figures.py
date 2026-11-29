@@ -69,7 +69,7 @@ def fig_metrics():
     worst, best = metrics([1/3] * 3), metrics([1.0])
     cols = list(best)
     fig = plt.figure(figsize=(12, 6))
-    header(fig, 'TCP forgives nibbles, not even splits', 'Four ways to score the same community split')
+    header(fig, 'Preservation metrics for one split community', 'Four ways to score the same community split')
     ax = fig.add_axes([0.04, 0.03, 0.92, 0.75]); ax.axis('off')
     X0, DX = 5.0, 1.75
     ax.set_xlim(-0.1, X0 + DX * (len(cols) - 1) + 0.85); ax.set_ylim(len(cases) - 0.45, -1.0)
@@ -122,7 +122,7 @@ def fig_composition():
         rows[m] = (s.groupby(lay).sum() / s.sum(), len(s))
     fig, ax = plt.subplots(figsize=(12, 5.4 + 0.5 * (len(ORDER) - 4)))
     fig.subplots_adjust(left=0.27, right=0.9, top=0.78, bottom=0.2)
-    header(fig, 'What each collection is made of', "Share of each collection's TCP score, by data source")
+    header(fig, 'Composition of each COI collection', "Share of each collection's TCP score, by data source")
     y = np.arange(len(ORDER))[::-1]
     for yi, m in zip(y, ORDER):
         shares, n = rows[m]; left = 0
@@ -155,7 +155,7 @@ def fig_basin_map():
     pop_in = sum((nd.get('COI_POPS') or {}).get('coi_1', {}).get('pop', 0) for nd in gj['nodes'])
     tot = sum(nd['TOTPOP'] for nd in gj['nodes'])
     fig = plt.figure(figsize=(10, 7.6))
-    header(fig, 'The "oil & gas community" is the Front Range',
+    header(fig, 'The Denver Basin community in the economic layers',
            f'One polygon in the Economic layers: {pop_in/1e6:.1f}M people ({pop_in/tot:.0%} of Colorado), 60% Democratic')
     ax = fig.add_axes([0.06, 0.08, 0.88, 0.76])
     v[~v.inside].plot(ax=ax, color='#f1f1f1', linewidth=0)
@@ -182,7 +182,7 @@ def fig_headline():
     nm, nse = chain_mean_se(neu, 'dem_PRE20')
     fig, ax = plt.subplots(figsize=(12, 5.4))
     fig.subplots_adjust(left=0.27, right=0.9, top=0.78, bottom=0.16)
-    header(fig, 'Which communities count changes who wins', 'Change in expected Democratic seats (of 8) vs. neutral maps')
+    header(fig, 'Seat change under TCP pressure, by collection', 'Change in expected Democratic seats (of 8) vs. neutral maps')
     y = np.arange(len(ORDER))[::-1]
     ax.axvline(0, color=NEUTRAL, lw=1.5, zorder=1)
     for yi, m in zip(y, ORDER):
@@ -213,7 +213,7 @@ def fig_cherry():
     seats = np.arange(4, 7); w = 0.27
     fig, ax = plt.subplots(figsize=(11, 7))
     fig.subplots_adjust(left=0.1, right=0.9, top=0.62, bottom=0.1)
-    header(fig, 'Cherry-picking a "preserving" map', 'Seat outcomes among 118,400 neutral maps vs. the 1% that best preserve one collection')
+    header(fig, 'Seat distribution among the most-preserving neutral plans', f'All {len(neu):,} neutral plans vs. the 1% that best preserve one collection (TCP)')
     for k, (lab, g, col) in enumerate(groups):
         p = g.dem_PRE20.value_counts(normalize=True).reindex(seats, fill_value=0)
         ax.bar(seats + (k - 1) * w, p.values, width=w - 0.03, color=col, label=f'{lab} (avg {g.dem_PRE20.mean():.2f} D)')
@@ -237,7 +237,7 @@ def fig_elections():
         rows.append(('Split-count pressure (avg)', df[df.objective == 'cs']))
     M = np.array([[g[f'dem_{e}'].mean() - neu[f'dem_{e}'].mean() for e, _ in EL] for _, g in rows])
     fig = plt.figure(figsize=(12, 6.2 if len(rows) > len(ORDER) else 5.6))
-    header(fig, 'Effect size depends on the election', 'Change in expected Democratic seats, re-scored with seven statewide races')
+    header(fig, 'Seat change under TCP pressure, by election', 'Change in expected Democratic seats, re-scored with seven statewide races')
     ax = fig.add_axes([0.27, 0.2, 0.63, 0.55])
     lim = 0.3
     ax.imshow(M, cmap='RdBu', vmin=-lim, vmax=lim, aspect='auto')
@@ -264,7 +264,7 @@ def fig_enacted():
     e = en[col].iloc[0]
     fig, ax = plt.subplots(figsize=(11, 6))
     fig.subplots_adjust(left=0.08, right=0.92, top=0.76, bottom=0.2)
-    header(fig, 'The enacted map preserves communities', 'Resident-submission TCP of every simulated congressional map')
+    header(fig, 'Resident-submission TCP of simulated and enacted plans', 'Resident-submission TCP of every simulated congressional map')
     bins = np.linspace(0.76, 0.975, 70)
     ax.hist(neu.clip(lower=0.76), bins=bins, density=True, color=NEUTRAL, alpha=0.55, histtype='stepfilled')
     ax.hist(tcp.clip(lower=0.76), bins=bins, density=True, color=PRESSURE, alpha=0.55, histtype='stepfilled')
@@ -296,7 +296,7 @@ def fig_weights():
          ('tcp_small', 'Drop communities bigger than a district', '#d0d0d0')]
     fig, ax = plt.subplots(figsize=(12, 6))
     fig.subplots_adjust(left=0.27, right=0.9, top=0.72, bottom=0.14)
-    header(fig, 'Community weights are a lever too', 'Change in Democratic seats among the 1% of neutral maps that best preserve each collection')
+    header(fig, 'Selection effect under three community weightings', 'Change in Democratic seats among the 1% of neutral maps that best preserve each collection')
     y = np.arange(len(ORDER))[::-1] * 1.0; h = 0.26
     ax.axvline(0, color=NEUTRAL, lw=1.5)
     for k, (key, lab, col) in enumerate(W):
@@ -323,7 +323,7 @@ def fig_selection_elections():
         M.append([sel[f'dem_{e}'].mean() - neu[f'dem_{e}'].mean() for e, _ in EL])
     M = np.array(M)
     fig = plt.figure(figsize=(12, 3.2 + 0.6 * len(ORDER)))
-    header(fig, 'Cherry-picking, scored with seven elections', 'Change in Democratic seats among the 1% of neutral maps that best preserve each collection')
+    header(fig, 'Selection effect by collection and election', 'Change in Democratic seats among the 1% of neutral maps that best preserve each collection')
     ax = fig.add_axes([0.27, 0.16, 0.63, 0.56])
     ax.imshow(M, cmap='RdBu', vmin=-0.45, vmax=0.45, aspect='auto')
     for i in range(M.shape[0]):
@@ -343,7 +343,7 @@ def fig_enacted_percentiles():
     pct = [100 * (neu[f'{m}__tcp'] < en[f'{m}__tcp'].iloc[0]).mean() for m in ORDER]
     fig, ax = plt.subplots(figsize=(12, 3.4 + 0.55 * len(ORDER)))
     fig.subplots_adjust(left=0.27, right=0.9, top=0.72, bottom=0.17)
-    header(fig, 'Which communities the enacted map kept', 'Percent of neutral maps the 2021 enacted plan beats on each collection\'s TCP')
+    header(fig, 'Enacted-plan TCP percentile, by collection', 'Percent of neutral maps the 2021 enacted plan beats on each collection\'s TCP')
     y = np.arange(len(ORDER))[::-1]
     ax.axvline(50, color=NEUTRAL, lw=1.5, ls='--')
     for yi, m, p in zip(y, ORDER, pct):
@@ -365,7 +365,7 @@ def fig_concentration():
         s_ = pd.Series(P); vals.append((s_.max() / s_.sum(), len(s_)))
     fig, ax = plt.subplots(figsize=(12, 3.4 + 0.55 * len(ORDER)))
     fig.subplots_adjust(left=0.27, right=0.9, top=0.72, bottom=0.16)
-    header(fig, 'One community can dominate the score', "Share of each collection's TCP controlled by its single largest community")
+    header(fig, 'Weight of the largest community in each collection', "Share of each collection's TCP controlled by its single largest community")
     y = np.arange(len(ORDER))[::-1]
     for yi, m, (v, n) in zip(y, ORDER, vals):
         ax.barh(yi, v, height=0.55, color=LAYER['Oil & gas'] if v > 0.5 else '#9c9c9c')
@@ -384,7 +384,7 @@ def fig_metric_lever():
     nm, nse = chain_mean_se(neu, 'dem_PRE20')
     fig, ax = plt.subplots(figsize=(12, 5.6))
     fig.subplots_adjust(left=0.27, right=0.9, top=0.74, bottom=0.2)
-    header(fig, 'The metric changes the answer too', 'Same communities, two ways to score "preserved": change in expected Democratic seats')
+    header(fig, 'Seat change under TCP and split-count pressure', 'Same communities, two ways to score "preserved": change in expected Democratic seats')
     y = np.arange(len(ORDER))[::-1]
     ax.axvline(0, color=NEUTRAL, lw=1.5, zorder=1)
     for yi, m in zip(y, ORDER):
@@ -481,7 +481,7 @@ def fig_choices():
     fig.subplots_adjust(left=0.37, right=0.87, top=0.75, bottom=0.17)
     from matplotlib.transforms import blended_transform_factory
     tl = blended_transform_factory(fig.transFigure, ax.transData)
-    header(fig, 'What moves seats: communities and weights', f'Best 1% of {len(neu):,} legal maps at "preserving communities": change in expected D seats (2020 presidential vote)')
+    header(fig, 'Selection effect of each choice', f'Best 1% of {len(neu):,} legal maps at "preserving communities": change in expected D seats (2020 presidential vote)')
     y = np.array([2.0, 1.0, 0.0]); ax.axvline(0, color=NEUTRAL, lw=1.5, zorder=1)
     for k, (yi, (name, sub, pts)) in enumerate(zip(y, rows)):
         (a, la), (b, lb) = pts
@@ -526,7 +526,7 @@ def fig_competitiveness():
     x = comp.groupby('election').n_within_2pts.mean()
     fig, ax = plt.subplots(figsize=(12, 6.2))
     fig.subplots_adjust(left=0.1, right=0.78, top=0.76, bottom=0.14)
-    header(fig, 'The choices matter most in close elections',
+    header(fig, 'Seat swing and election competitiveness',
            'Seat swing from each choice (best 1% of neutral maps), across seven statewide elections')
     for name, f, col, mk in levers:
         ys = [f(e) for e in EL]
@@ -561,7 +561,7 @@ def fig_pivotal():
               ('Best 1% at preserving economic layers', top('src_economic__tcp'), '#5b3fb8')]
     fig, axes = plt.subplots(3, 1, figsize=(12, 6.6), sharex=True)
     fig.subplots_adjust(left=0.08, right=0.8, top=0.76, bottom=0.12, hspace=0.42)
-    header(fig, 'One district, within a point of 50%, decides the delegation',
+    header(fig, 'Vote share in the pivotal district',
            'D share in the swing district (the 4th most Republican of 8), 2020 presidential vote. Above 50% = a 5th D seat')
     bins = np.arange(44, 58.01, 0.25)
     for ax, (lab, g, col) in zip(axes, groups):
@@ -592,7 +592,7 @@ def fig_seat_odds():
     cats = [('4 or fewer', lambda x: x <= 4, '#e8a59c'), ('5', lambda x: x == 5, '#8db8e8'), ('6 or more', lambda x: x >= 6, '#2a6ac2')]
     fig, ax = plt.subplots(figsize=(12, 4.8))
     fig.subplots_adjust(left=0.25, right=0.87, top=0.7, bottom=0.2)
-    header(fig, 'Which communities count sets the likely outcome', 'Share of maps by Democratic seats won (of 8), 2020 presidential vote')
+    header(fig, 'Distribution of Democratic seats', 'Share of maps by Democratic seats won (of 8), 2020 presidential vote')
     y = np.arange(len(groups))[::-1]
     for yi, (lab, g) in zip(y, groups):
         left = 0
@@ -627,7 +627,7 @@ def fig_metric_heatmap(coll='src_composite'):
         for j, (e, _) in enumerate(EL):
             M[i, j] = g.loc[e, 'delta_seats']; SIG[i, j] = g.loc[e, 'ci_lo'] > 0 or g.loc[e, 'ci_hi'] < 0
     fig = plt.figure(figsize=(12, 6.6))
-    header(fig, 'No preservation metric is neutral', f'Pick the 1% of neutral maps that best preserve {NAMES[coll].lower()} by each metric: change in D seats')
+    header(fig, 'Selection effect by preservation metric and election', f'Pick the 1% of neutral maps that best preserve {NAMES[coll].lower()} by each metric: change in D seats')
     ax = fig.add_axes([0.3, 0.13, 0.62, 0.62])
     cmap = plt.get_cmap('RdBu').copy(); cmap.set_bad('white')
     ax.imshow(np.ma.masked_invalid(M), cmap=cmap, vmin=-0.45, vmax=0.45, aspect='auto')
@@ -647,6 +647,44 @@ def fig_metric_heatmap(coll='src_composite'):
     fig.text(0.595, 0.025, '◀ more Republican seats', color=REP, fontsize=12, fontweight='bold', ha='right')
     fig.text(0.625, 0.025, 'more Democratic seats ▶', color=DEM, fontsize=12, fontweight='bold', ha='left')
     save(fig, 'fig13_metric_heatmap' if coll == 'src_composite' else f'fig13_metric_heatmap_{coll}')
+
+
+# ---------------------------------------------------------------- 13b metric heat map with vs without the Denver Basin
+def fig_metric_heatmap_basin(pairs=(('src_composite', 'All layers combined'), ('src_composite_small', 'All layers combined, without the Denver Basin'))):
+    d = pd.read_csv('data/derived/clean/metric_selection.csv')
+    EL = [('PRE20', '2020\nPresident'), ('USS20', '2020\nSenate'), ('GOV18', '2018\nGovernor'), ('SOS18', '2018\nSec. State'),
+          ('ATG18', '2018\nAtty Gen.'), ('PRE16', '2016\nPresident'), ('USS16', '2016\nSenate')]
+    rows = [('tcp', 'TCP'), ('effs', 'Effective splits'), None, ('tcp_eqcoi', 'TCP (equal weights)'), ('cs', 'Split count'),
+            ('frag', 'Fragments'), ('se', 'Shannon entropy'), ('sre', 'Square-root entropy')]
+    fig = plt.figure(figsize=(12, 10.6))
+    header(fig, 'Selection effect by metric, with and without the Denver Basin', 'Best-scoring 1% of neutral plans by each metric: change in expected Democratic seats', top=0.975, gap=0.035)
+    cmap = plt.get_cmap('RdBu').copy(); cmap.set_bad('white')
+    from matplotlib.transforms import blended_transform_factory
+    for k, (coll, title) in enumerate(pairs):
+        g0 = d[d.collection == coll]
+        M = np.full((len(rows), len(EL)), np.nan); SIG = np.zeros_like(M, bool)
+        for i, r in enumerate(rows):
+            if r is None: continue
+            g = g0[g0.metric == r[0]].set_index('election')
+            for j, (e, _) in enumerate(EL):
+                M[i, j] = g.loc[e, 'delta_seats']; SIG[i, j] = g.loc[e, 'ci_lo'] > 0 or g.loc[e, 'ci_hi'] < 0
+        ax = fig.add_axes([0.3, 0.5 - k * 0.42, 0.62, 0.34])
+        ax.imshow(np.ma.masked_invalid(M), cmap=cmap, vmin=-0.45, vmax=0.45, aspect='auto')
+        for i in range(M.shape[0]):
+            for j in range(M.shape[1]):
+                if np.isnan(M[i, j]): continue
+                ax.text(j, i, f'{M[i, j]:+.2f}', ha='center', va='center', fontsize=11.5,
+                        color=('white' if abs(M[i, j]) > 0.27 else INK) if SIG[i, j] else '#a8a8a8')
+        ax.set_xticks(range(len(EL))); ax.set_xticklabels([l for _, l in EL] if k == 0 else [], fontsize=11)
+        ax.set_yticks([i for i, r in enumerate(rows) if r]); ax.set_yticklabels([r[1] for r in rows if r], fontsize=11.5)
+        [sp.set_visible(False) for sp in ax.spines.values()]; ax.tick_params(length=0); ax.xaxis.tick_top()
+        tl = blended_transform_factory(fig.transFigure, ax.transData)
+        ax.text(0.03, -0.8 if k == 0 else -0.9, title, transform=tl, fontsize=14, color=INK, va='center')
+        ax.text(0.03, 2.0, 'Rows 1–2: population-weighted; rows 3–7: every community equal' if k == 0 else '', transform=tl, fontsize=10.5, color=INK2, va='center')
+    fig.text(0.61, 0.045, 'Gray numbers: 95% interval includes 0', color=INK2, fontsize=11, ha='center')
+    fig.text(0.595, 0.015, '◀ more Republican seats', color=REP, fontsize=12, fontweight='bold', ha='right')
+    fig.text(0.625, 0.015, 'more Democratic seats ▶', color=DEM, fontsize=12, fontweight='bold', ha='left')
+    save(fig, 'fig13b_metric_heatmap_basin')
 
 
 # ---------------------------------------------------------------- 12 feasibility rule
@@ -669,7 +707,7 @@ def fig_feasible():
     fig.subplots_adjust(left=0.33, right=0.93, top=0.74, bottom=0.2)
     from matplotlib.transforms import blended_transform_factory
     tl = blended_transform_factory(fig.transFigure, ax.transData)
-    header(fig, 'Dropping the Denver Basin', 'No legal map can keep a community bigger than one district whole: change in expected D seats')
+    header(fig, 'Effect of excluding communities larger than one district', 'No legal map can keep a community bigger than one district whole: change in expected D seats')
     y = np.array([3.5, 2.5, 1.1, 0.1]); ax.axvline(0, color=NEUTRAL, lw=1.5, zorder=1)
     for yi, (gname, sub, (a, ca), (b, cb)) in zip(y, rows):
         ax.annotate('', xy=(b, yi), xytext=(a, yi), arrowprops=dict(arrowstyle='-|>', color='#c8c8c8', lw=3, shrinkA=9, shrinkB=9, mutation_scale=18), zorder=1)
@@ -697,7 +735,7 @@ def fig_feasible():
     save(fig, 'fig12_feasibility_rule')
 
 
-FIGS = {'choices': fig_choices, 'competitiveness': fig_competitiveness, 'pivotal': fig_pivotal, 'seat_odds': fig_seat_odds, 'metric_heatmap': fig_metric_heatmap, 'feasible': fig_feasible, 'three_levers': fig_three_levers, 'metric_lever': fig_metric_lever, 'concentration': fig_concentration, 'selection_elections': fig_selection_elections, 'enacted_pct': fig_enacted_percentiles, 'metrics': fig_metrics, 'composition': fig_composition, 'basin': fig_basin_map, 'headline': fig_headline,
+FIGS = {'metric_basin': fig_metric_heatmap_basin, 'choices': fig_choices, 'competitiveness': fig_competitiveness, 'pivotal': fig_pivotal, 'seat_odds': fig_seat_odds, 'metric_heatmap': fig_metric_heatmap, 'feasible': fig_feasible, 'three_levers': fig_three_levers, 'metric_lever': fig_metric_lever, 'concentration': fig_concentration, 'selection_elections': fig_selection_elections, 'enacted_pct': fig_enacted_percentiles, 'metrics': fig_metrics, 'composition': fig_composition, 'basin': fig_basin_map, 'headline': fig_headline,
         'cherry': fig_cherry, 'elections': fig_elections, 'enacted': fig_enacted, 'weights': fig_weights}
 if __name__ == '__main__':
     for k in (sys.argv[1:] or FIGS):
