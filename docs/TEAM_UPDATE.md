@@ -2,6 +2,15 @@
 
 Hi Emma and Noe, here's a quick update on the new runs and how I think we should frame the paper. Four figures are attached.
 
+## Update, Nov 28: two choices, not three
+
+A closer look changed one piece of the framing below.
+- Split count implicitly weights every community equally, and TCP weights by population. So "TCP vs split count" was mostly comparing two weightings, not two formulas.
+- With the weights held fixed, TCP, split count, entropy and fragment counts pick maps within 0.07 seats of each other.
+- So the real choices are **which communities count (0.83 seats)** and **how much each one counts (0.28)**. The case for TCP gets simpler: it's the metric that states its weights.
+- Numbers are now from 1.18 million maps (every 10th step) instead of 120,000. Nothing moved by more than 0.015 seats.
+- New figures: `fig0_what_moves_seats`, `fig13_metric_heatmap`, `fig14_seat_odds`, `fig15_pivotal_district`, `fig16_competitiveness`.
+
 ## What we found
 
 **1. Each of three choices moves seats on its own** (Figure: *Three choices, each moves seats*)

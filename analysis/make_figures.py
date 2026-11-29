@@ -25,9 +25,15 @@ if SET == 'orig':  # the draft's 8 collections; superseded by SET=src (figures/)
 _cache = {}
 
 
+DENSE = 'data/derived/replay_src_thin10'   # neutral chains replayed every 10th step (10x denser); used when present
+
+
 def replay():
     if 'df' not in _cache:
-        df = pd.concat([pd.read_parquet(f) for f in glob.glob(f'{REPLAY}/cog_c55_*.parquet')], ignore_index=True)
+        files = glob.glob(f'{REPLAY}/cog_c55_*.parquet')
+        if SET == 'src' and os.environ.get('DENSE', '1') == '1' and glob.glob(f'{DENSE}/cog_c55_neutral_*.parquet'):
+            files = [f for f in files if '_neutral_' not in f] + glob.glob(f'{DENSE}/cog_c55_neutral_*.parquet')
+        df = pd.concat([pd.read_parquet(f) for f in files], ignore_index=True)
         _cache['df'] = df[df.idx >= 10000]  # first 10k steps dropped as burn-in
         _cache['en'] = pd.read_parquet(f'{REPLAY}/cog_enacted.parquet')
     return _cache['df'], _cache['en']
@@ -452,6 +458,56 @@ def fig_three_levers():
     save(fig, 'fig0_three_levers')
 
 
+# ---------------------------------------------------------------- 0b what actually moves seats (replaces three_levers)
+def fig_choices():
+    df, _ = replay()
+    neu = df[df.objective == 'neutral']; base = neu.dem_PRE20.mean()
+
+    def top(col, low=False):
+        v = neu[col]; q = v.quantile(0.01 if low else 0.99)
+        return neu[v <= q if low else v >= q].dem_PRE20.mean() - base
+    res, eco = 'src_resident', 'src_economic'
+    eq = {'Split count': top(f'{res}__cs', True), 'Fragments': top(f'{res}__frag', True),
+          'Shannon entropy': top(f'{res}__se', True), 'Sq.-root entropy': top(f'{res}__sre', True),
+          'TCP': top(f'{res}__tcp_eqcoi')}
+    lo_k, hi_k = min(eq, key=eq.get), max(eq, key=eq.get)
+    rows = [('Which communities count?', 'Same metric and weights, two community lists',
+             [(top(f'{eco}__tcp'), 'Economic layers'), (top(f'{res}__tcp'), 'Resident submissions')]),
+            ('How much does each community count?', 'Same communities and metric, two weightings',
+             [(top(f'{res}__tcp_eqcoi'), 'Every community equal'), (top(f'{res}__tcp'), 'Weighted by population')]),
+            ('Which formula?', 'Same communities and weights, five formulas',
+             [(eq[lo_k], lo_k), (eq[hi_k], hi_k)])]
+    fig, ax = plt.subplots(figsize=(12, 6.4))
+    fig.subplots_adjust(left=0.37, right=0.87, top=0.75, bottom=0.17)
+    from matplotlib.transforms import blended_transform_factory
+    tl = blended_transform_factory(fig.transFigure, ax.transData)
+    header(fig, 'What moves seats: communities and weights', f'Best 1% of {len(neu):,} legal maps at "preserving communities": change in expected D seats (2020 presidential vote)')
+    y = np.array([2.0, 1.0, 0.0]); ax.axvline(0, color=NEUTRAL, lw=1.5, zorder=1)
+    for k, (yi, (name, sub, pts)) in enumerate(zip(y, rows)):
+        (a, la), (b, lb) = pts
+        ax.plot([a, b], [yi, yi], color='#d8d8d8', lw=6, solid_capstyle='round', zorder=1)
+        close = abs(b - a) < 0.12
+        for v, lab, side in [(a, la, -1), (b, lb, 1)]:
+            ax.scatter(v, yi, s=190, color=DEM if v > 0 else REP, zorder=3, edgecolor='white', linewidth=2)
+            if close:   # labels side by side would collide: put them left and right of the pair
+                ax.text(v + side * 0.03, yi, f'{lab}  {v:+.2f}' if side > 0 else f'{v:+.2f}  {lab}', ha='left' if side > 0 else 'right',
+                        va='center', fontsize=10.5, color=INK2, bbox=dict(facecolor='white', edgecolor='none', pad=1), zorder=4)
+                continue
+            ax.text(v, yi + 0.2, f'{v:+.2f}', ha='center', va='bottom', fontsize=12.5, fontweight='bold', color=INK)
+            ax.text(v + 0.03 if side < 0 else v, yi - 0.2, lab, ha='right' if side < 0 else 'center', va='top', fontsize=10.5, color=INK2,
+                    bbox=dict(facecolor='white', edgecolor='none', pad=1), zorder=4)
+        ax.text(0.585, yi, f'{abs(b - a):.2f}\nseats', ha='left', va='center', fontsize=14, fontweight='bold', color=INK if k < 2 else INK2)
+        ax.text(0.03, yi + 0.1, name, transform=tl, ha='left', va='center', fontsize=13, fontweight='bold', color=INK if k < 2 else INK2)
+        ax.text(0.03, yi - 0.17, sub, transform=tl, ha='left', va='center', fontsize=10.5, color=INK2)
+    ax.text(0.585, 2.62, 'Swing', ha='left', fontsize=11, color=INK2, fontweight='bold')
+    ax.set_yticks([]); ax.spines['left'].set_visible(False)
+    ax.set_xlim(-0.55, 0.55); ax.set_ylim(-0.6, 2.75)
+    ax.set_xlabel(f'0 = all legal maps ({base:.2f} of 8 seats Democratic)', color=INK2)
+    ax.text(-0.54, 2.62, '◀ more Republican', color=REP, fontsize=12, fontweight='bold')
+    ax.text(0.54, 2.62, 'more Democratic ▶', color=DEM, fontsize=12, fontweight='bold', ha='right')
+    save(fig, 'fig0_what_moves_seats')
+
+
 # ---------------------------------------------------------------- 16 close elections make the choices matter
 def fig_competitiveness():
     df, _ = replay()
@@ -641,7 +697,7 @@ def fig_feasible():
     save(fig, 'fig12_feasibility_rule')
 
 
-FIGS = {'competitiveness': fig_competitiveness, 'pivotal': fig_pivotal, 'seat_odds': fig_seat_odds, 'metric_heatmap': fig_metric_heatmap, 'feasible': fig_feasible, 'three_levers': fig_three_levers, 'metric_lever': fig_metric_lever, 'concentration': fig_concentration, 'selection_elections': fig_selection_elections, 'enacted_pct': fig_enacted_percentiles, 'metrics': fig_metrics, 'composition': fig_composition, 'basin': fig_basin_map, 'headline': fig_headline,
+FIGS = {'choices': fig_choices, 'competitiveness': fig_competitiveness, 'pivotal': fig_pivotal, 'seat_odds': fig_seat_odds, 'metric_heatmap': fig_metric_heatmap, 'feasible': fig_feasible, 'three_levers': fig_three_levers, 'metric_lever': fig_metric_lever, 'concentration': fig_concentration, 'selection_elections': fig_selection_elections, 'enacted_pct': fig_enacted_percentiles, 'metrics': fig_metrics, 'composition': fig_composition, 'basin': fig_basin_map, 'headline': fig_headline,
         'cherry': fig_cherry, 'elections': fig_elections, 'enacted': fig_enacted, 'weights': fig_weights}
 if __name__ == '__main__':
     for k in (sys.argv[1:] or FIGS):

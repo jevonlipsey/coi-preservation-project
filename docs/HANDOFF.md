@@ -12,16 +12,17 @@
 | Economic layers | −0.22 ± 0.03 | −0.04 ± 0.03 |
 | All layers combined | +0.08 ± 0.02 | −0.09 ± 0.02 |
 
-**Framing (agreed with Jevon, Nov 27):** "preserve COIs" hides three choices, and each one alone moves seats:
-- **which communities:** 0.85-seat swing;
-- **which metric:** TCP vs split count, 0.34;
-- **which weights:** population vs equal, 0.31.
+**Framing (revised with Jevon, Nov 28):** "preserve COIs" hides **two** choices that move seats (Fig 0, `fig0_what_moves_seats`; neutral top-1% selection, 2020 President):
+- **which communities:** 0.83-seat swing;
+- **which weights:** population vs equal, 0.28;
+- **the formula barely matters:** with weights fixed, TCP, entropies, split count and fragments agree within 0.07 seats. "TCP vs split count" (0.32) is mostly pop vs equal weights. Economic is the exception (Basin).
+- Effects are largest in close elections (Figs 15, 16). Neutral numbers now use `data/derived/replay_src_thin10` (1.18M plans; every 10th step); results moved by ≤0.015 vs thin-100.
 
 These come from neutral top-1% selection (Fig 0). TCP is pitched for **transparency, not neutrality**. Paper text: `paper/revised_sections.tex`. Team note: `TEAM_UPDATE.md`.
 
 **Feasibility rule (agreed):** drop any community with more people than one district (~721k). In the 5 src collections it removes only the Denver Basin (4.42M). Results (Fig 12, `fig12_feasibility_rule`; paper §"Communities too large to preserve"):
-- Economic: selection −0.43 → −0.20; pressure −0.22 → −0.10 (seeds −0.09, −0.12).
-- Composite: selection +0.38 → +0.39; pressure +0.08 → +0.15.
+- Economic: selection −0.42 → −0.20; pressure −0.22 → −0.10 (seeds −0.09, −0.12).
+- Composite: selection +0.40 → +0.42; pressure +0.08 → +0.15.
 - Feasible-community TCP rises by the same amount either way, so dropping the Basin costs nothing in preservation of the other communities.
 - Chains: `tcp/src_{economic,composite}_small` (graphs `data/inputs/coi-graphs/co_cog_src_*_small.json`, driver `run_small_experiments.py`).
 

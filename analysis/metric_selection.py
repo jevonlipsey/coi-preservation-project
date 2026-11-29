@@ -12,7 +12,9 @@ COLLS = ['src_resident', 'src_public_services', 'src_equity', 'src_economic', 's
 
 
 def load():
-    df = pd.concat([pd.read_parquet(f) for f in glob.glob('data/derived/replay_src/cog_c55_neutral_*.parquet')], ignore_index=True)
+    dense = glob.glob('data/derived/replay_src_thin10/cog_c55_neutral_*.parquet')   # every 10th step, when present
+    files = dense or glob.glob('data/derived/replay_src/cog_c55_neutral_*.parquet')
+    df = pd.concat([pd.read_parquet(f) for f in files], ignore_index=True)
     df = df[df.idx >= 10000].reset_index(drop=True)
     df['chain'] = df.chain_map + '_' + df.rep.astype(str)
     return df
@@ -26,19 +28,22 @@ def effect(d, col, hi):
 
 if __name__ == '__main__':
     df = load(); chains = df.chain.unique(); rng = np.random.default_rng(0)
-    groups = {c: g for c, g in df.groupby('chain')}
+    idx = {c: np.flatnonzero(df.chain.to_numpy() == c) for c in chains}
+    combos = [(coll, m, lab, hi) for coll in COLLS for m, lab, hi in METRICS]
+    est = {k[:2]: effect(df, f'{k[0]}__{k[1]}', k[3]) for k in combos}
+    boots = {k[:2]: [] for k in combos}
+    for b in range(200):                     # resample whole chains: within-chain plans are correlated
+        d = df.iloc[np.concatenate([idx[c] for c in rng.choice(chains, len(chains))])]
+        for coll, m, lab, hi in combos:
+            boots[(coll, m)].append(effect(d, f'{coll}__{m}', hi)[0])
+        if b % 50 == 0: print('bootstrap', b, flush=True)
     rows = []
-    for coll in COLLS:
-        for m, lab, hi in METRICS:
-            est, frac = effect(df, f'{coll}__{m}', hi)
-            boots = []
-            for _ in range(200):
-                d = pd.concat([groups[c] for c in rng.choice(chains, len(chains))], ignore_index=True)
-                boots.append(effect(d, f'{coll}__{m}', hi)[0])
-            lo, up = np.percentile(boots, [2.5, 97.5], axis=0)
-            for e, x, l, u in zip(EL, est, lo, up):
-                rows.append(dict(collection=coll, metric=m, metric_label=lab, election=e, delta_seats=x, ci_lo=l, ci_hi=u, selected_frac=frac))
-        print('done', coll, flush=True)
+    for coll, m, lab, hi in combos:
+        (x, frac), bs = est[(coll, m)], np.array(boots[(coll, m)])
+        lo, up = np.percentile(bs, [2.5, 97.5], axis=0)
+        for e, xv, l, u in zip(EL, x, lo, up):
+            rows.append(dict(collection=coll, metric=m, metric_label=lab, election=e, delta_seats=xv, ci_lo=l, ci_hi=u,
+                             selected_frac=frac, n_plans=len(df)))
     out = pd.DataFrame(rows); out.to_csv('data/derived/clean/metric_selection.csv', index=False)
     t = out[out.collection == 'src_composite'].pivot(index='metric_label', columns='election', values='delta_seats')[EL]
     print(t.round(2).to_string())
