@@ -157,7 +157,67 @@ def close_elections():
     save(fig, 'slide4_close_elections')
 
 
-SLIDES = {'swing': swing_district, 'importance': importance, 'formula': formula, 'close': close_elections}
+# 0. what each collection is, on the map
+LAYER_COL = {'cleaned representable': ('Resident submissions', '#00b894'), 'libraries': ('Libraries & parks', '#f2a600'),
+             'parks and rec': ('Libraries & parks', '#f2a600'), 'disproportionately_impacted_community': ('Impacted & tribal', '#ee7fac'),
+             'native': ('Impacted & tribal', '#ee7fac'), 'ski areas': ('Oil & gas, ski areas', '#6a4ce2'),
+             'oil and gas': ('Oil & gas, ski areas', '#6a4ce2'), 'federal lands': ('Federal lands', '#8f8f8f')}
+COLLS = [('src_resident', 'Resident submissions'), ('src_public_services', 'Public-service districts'), ('src_equity', 'Equity layers'),
+         ('src_economic', 'Economic layers'), ('src_composite', 'All layers combined')]
+
+
+def collection_maps():
+    import geopandas as gpd
+    from pathlib import Path
+    cache = Path('data/derived/co_counties.parquet')
+    if cache.exists():
+        counties = gpd.read_parquet(cache)
+    else:
+        v = gpd.read_file('data/inputs/census_vtds/co.shp')
+        counties = v[['COUNTYFP20', 'geometry']].dissolve('COUNTYFP20').reset_index(); counties.to_parquet(cache)
+    crs = counties.crs; state = counties.dissolve()
+    fig, axes = plt.subplots(2, 3, figsize=(16, 10.4))
+    fig.subplots_adjust(left=0.01, right=0.99, top=0.83, bottom=0.07, wspace=0.03, hspace=0.36)
+    fig.text(0.5, 0.97, 'The five community collections', ha='center', va='top', fontsize=26, color=INK)
+    fig.text(0.5, 0.915, 'Each collection comes from one kind of source; the fifth combines them all', ha='center', va='top', fontsize=17, color=INK2)
+    for ax, (m, name) in zip(axes.flat, COLLS):
+        g = gpd.read_file(f'data/inputs/coi-maps/{m}.geojson').to_crs(crs)
+        gj = json.load(open(f'data/inputs/coi-graphs/co_cog_{m}.json'))
+        P = {}
+        for nd in gj['nodes']:
+            for c, dd in (nd.get('COI_POPS') or {}).items():
+                P[c] = P.get(c, 0) + dd['pop']
+        p = np.array(sorted(P.values())); big = p.max() / p.sum()
+        counties.boundary.plot(ax=ax, color='#e2e2e2', linewidth=0.4)
+        state.boundary.plot(ax=ax, color='#9c9c9c', linewidth=0.8)
+        if m == 'src_composite':   # the union of the four panels above plus federal lands: draw only what is new
+            name = 'All layers combined'
+            g = g[g['category'] == 'federal lands']
+        cols = g['category'].map(lambda c: LAYER_COL.get(c, ('', '#999'))[1])
+        g.assign(c=cols).sort_values('Shape__Are', ascending=False).plot(ax=ax, color=g.assign(c=cols).sort_values('Shape__Are', ascending=False).c,
+                                                                         alpha=0.45, edgecolor='white', linewidth=0.25)
+        ax.set_title(name, fontsize=19, color=INK, pad=4)
+        if m == 'src_composite':
+            ax.text(0.5, 0.5, 'the four collections\n+ federal lands (gray)', transform=ax.transAxes, ha='center', va='center',
+                    fontsize=17, color=INK, bbox=dict(facecolor='white', edgecolor='none', alpha=0.85, pad=6))
+        ax.text(0.5, -0.03, f'{len(p)} communities · median {np.median(p):,.0f} people\nlargest community: {big:.0%} of the collection\'s population',
+                transform=ax.transAxes, ha='center', va='top', fontsize=13, color=INK2)
+        ax.set_axis_off(); ax.set_aspect('equal')
+    ax = axes.flat[5]; ax.set_axis_off()
+    seen = []
+    for lab, col in LAYER_COL.values():
+        if lab not in [s_[0] for s_ in seen]: seen.append((lab, col))
+    for k, (lab, col) in enumerate(seen):
+        ax.add_patch(plt.Rectangle((0.08, 0.78 - k * 0.13), 0.09, 0.08, color=col, alpha=0.6, transform=ax.transAxes))
+        ax.text(0.22, 0.82 - k * 0.13, lab, transform=ax.transAxes, fontsize=16, color=INK, va='center')
+    ax.text(0.08, 0.02, 'Darker areas: overlapping communities.\nThe large eastern region in the economic layers\nis the Denver Basin oil & gas polygon (4.4M people).',
+            transform=ax.transAxes, fontsize=12.5, color=INK2, va='bottom')
+    save(fig, 'slide0_collections')
+    import shutil; shutil.copy(OUT / 'slide0_collections.png', figstyle.OUT / 'fig17_collection_maps.png')
+    shutil.copy(OUT / 'slide0_collections.pdf', figstyle.OUT / 'fig17_collection_maps.pdf')
+
+
+SLIDES = {'collections': collection_maps, 'swing': swing_district, 'importance': importance, 'formula': formula, 'close': close_elections}
 if __name__ == '__main__':
     for k in (sys.argv[1:] or SLIDES):
         SLIDES[k]()
