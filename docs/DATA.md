@@ -11,6 +11,8 @@ Read this before touching `data/chains/` or `data/gallery/`. **Use the clean lay
 | Replay | `data/derived/replay_src/*.parquet` | 0.1 GB | Every 100th plan rebuilt from the gallery and re-scored on all 5 collections × 10 metrics × 7 elections (`replay.py`). |
 | **Clean: chain manifest** | `data/derived/clean/chains.csv` | small | One row per chain (318): parsed metadata, completeness, and data-quality flags (`audit_outputs.py`). |
 | **Clean: Congress plans** | `data/derived/clean/congress_plans.parquet` | 66 MB | One row per sampled Congress plan (county surcharge 0.55), plus the enacted plan. Built by `build_clean.py`. **This is the dataset behind the paper.** |
+| Clean: metric selection | `data/derived/clean/metric_selection.csv` | small | Seat change among the 1% of neutral maps that score best on each of 7 metrics, for each collection and election, with a chain-bootstrap 95% interval (`metric_selection.py`). Fig 13. |
+| Clean: competitiveness | `data/derived/clean/competitiveness.parquet` | small | Every district's sorted two-party D share under 7 elections, for every 1000th neutral Congress plan (`competitiveness.py`). Fig 16. |
 | Clean: per-community splits | `data/derived/clean/per_community_resident.csv` | small | One row per resident-submitted community (290): population, and the share of plans that split it and its within-district probability under neutral, TCP-pressure, and split-count pressure Congress chains (every 250th step after burn-in). Built by `per_community_splits.py`. |
 
 ## Audit result (Nov 28, 2026)

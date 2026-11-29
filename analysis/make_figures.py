@@ -430,7 +430,7 @@ def fig_three_levers():
     fig.subplots_adjust(left=0.37, right=0.87, top=0.75, bottom=0.17)
     from matplotlib.transforms import blended_transform_factory
     tl = blended_transform_factory(fig.transFigure, ax.transData)
-    header(fig, 'Three choices, each moves seats', 'Pick the 1% of 120,000 legal maps that best "preserve communities": change in expected D seats')
+    header(fig, 'Three choices, each moves seats', 'Top 1% of 120,000 legal maps at "preserving communities": change in expected D seats (2020 presidential vote)')
     y = np.array([2.0, 1.0, 0.0]); ax.axvline(0, color=NEUTRAL, lw=1.5, zorder=1)
     for yi, (name, sub, pts) in zip(y, rows):
         (a, la), (b, lb) = pts
@@ -450,6 +450,147 @@ def fig_three_levers():
     ax.text(-0.54, 2.62, '◀ more Republican', color=REP, fontsize=12, fontweight='bold')
     ax.text(0.54, 2.62, 'more Democratic ▶', color=DEM, fontsize=12, fontweight='bold', ha='right')
     save(fig, 'fig0_three_levers')
+
+
+# ---------------------------------------------------------------- 16 close elections make the choices matter
+def fig_competitiveness():
+    df, _ = replay()
+    neu = df[df.objective == 'neutral']
+    comp = pd.read_parquet('data/derived/clean/competitiveness.parquet')   # analysis/competitiveness.py
+    EL = {'PRE20': '2020 President', 'USS20': '2020 Senate', 'GOV18': '2018 Governor', 'SOS18': '2018 Sec. State',
+          'ATG18': '2018 Atty Gen.', 'PRE16': '2016 President', 'USS16': '2016 Senate'}
+
+    def sel(col, e, low=False):
+        v = neu[col]; q = v.quantile(0.01 if low else 0.99)
+        return (neu[v <= q] if low else neu[v >= q])[f'dem_{e}'].mean()
+    res, eco = 'src_resident', 'src_economic'
+    levers = [('Which communities', lambda e: abs(sel(f'{res}__tcp', e) - sel(f'{eco}__tcp', e)), '#f47230', 'o'),
+              ('Which metric', lambda e: abs(sel(f'{res}__tcp', e) - sel(f'{res}__cs', e, True)), '#5b3fb8', 's'),
+              ('Which weights', lambda e: abs(sel(f'{res}__tcp', e) - sel(f'{res}__tcp_eqcoi', e)), '#0f9d8a', 'D')]
+    x = comp.groupby('election').n_within_2pts.mean()
+    fig, ax = plt.subplots(figsize=(12, 6.2))
+    fig.subplots_adjust(left=0.1, right=0.78, top=0.76, bottom=0.14)
+    header(fig, 'The choices matter most in close elections',
+           'Seat swing from each choice (best 1% of neutral maps), across seven statewide elections')
+    for name, f, col, mk in levers:
+        ys = [f(e) for e in EL]
+        ax.scatter([x[e] for e in EL], ys, s=150 if name == 'Which communities' else 90, marker=mk, color=col,
+                   edgecolor='white', linewidth=1.5, zorder=3, label=name)
+        if name == 'Which communities':
+            off = {'PRE20': (-0.03, 0, 'right', 'center'), 'GOV18': (0, 0.035, 'center', 'bottom'),
+                   'USS20': (0.025, 0, 'left', 'center'), 'SOS18': (0.025, -0.01, 'left', 'center'),
+                   'USS16': (0, 0.04, 'center', 'bottom'), 'PRE16': (0, 0.04, 'center', 'bottom'),
+                   'ATG18': (0.02, -0.045, 'left', 'center')}
+            for e, yv in zip(EL, ys):
+                dx, dy, ha, va = off[e]
+                ax.text(x[e] + dx, yv + dy, EL[e], fontsize=10.5, color=INK2, ha=ha, va=va)
+    ax.set_xlabel('Competitiveness: districts within 2 points of 50% on a typical legal map', color=INK2)
+    ax.set_ylabel('Seat swing between the two options', color=INK2)
+    ax.set_xlim(0.15, 1.15); ax.set_ylim(-0.08, 0.95)
+    ax.grid(axis='y', color='#ececec', lw=1); ax.set_axisbelow(True)
+    ax.legend(loc='upper left', bbox_to_anchor=(1.01, 1.0), frameon=False, title='The choice', title_fontsize=11.5, alignment='left')
+    ax.text(1.01, 0.42, 'Closeness is needed but not\nenough. 2018 Governor was\nalmost as close as 2020, but\nthe community choice moved\nits swing district by only\n0.5 points (2.6 in 2020).',
+            transform=ax.transAxes, fontsize=10.5, color=INK2, va='top')
+    save(fig, 'fig16_competitiveness')
+
+
+# ---------------------------------------------------------------- 15 one district decides it
+def fig_pivotal():
+    df, _ = replay()
+    neu = df[df.objective == 'neutral']
+
+    def top(col):
+        v = neu[col]; return neu[v >= v.quantile(0.99)]
+    groups = [('All legal maps', neu, NEUTRAL), ('Best 1% at preserving resident submissions', top('src_resident__tcp'), '#f47230'),
+              ('Best 1% at preserving economic layers', top('src_economic__tcp'), '#5b3fb8')]
+    fig, axes = plt.subplots(3, 1, figsize=(12, 6.6), sharex=True)
+    fig.subplots_adjust(left=0.08, right=0.8, top=0.76, bottom=0.12, hspace=0.42)
+    header(fig, 'One district, within a point of 50%, decides the delegation',
+           'D share in the swing district (the 4th most Republican of 8), 2020 presidential vote. Above 50% = a 5th D seat')
+    bins = np.arange(44, 58.01, 0.25)
+    for ax, (lab, g, col) in zip(axes, groups):
+        x = 100 * g.r4
+        ax.hist(x, bins=bins, color=col, alpha=0.85 if col != NEUTRAL else 0.7, edgecolor='white', linewidth=0.6)
+        ax.axvline(50, color=INK, lw=1.6)
+        ax.axvline(x.mean(), color=INK2, lw=1.2, ls='--')
+        ax.set_yticks([]); [ax.spines[k].set_visible(False) for k in ('left', 'top', 'right')]
+        ax.set_title(lab, loc='left', fontsize=12.5, fontweight='bold', color=INK, pad=4)
+        ax.text(1.01, 0.62, f'{(x > 50).mean():.0%}', transform=ax.transAxes, fontsize=20, fontweight='bold', color=INK, va='center')
+        ax.text(1.01, 0.3, f'of maps give a 5th\nD seat (avg {x.mean():.1f}%)', transform=ax.transAxes, fontsize=10.5, color=INK2, va='center')
+    axes[0].text(49.9, axes[0].get_ylim()[1] * 1.12, '◀ R holds it', ha='right', fontsize=11.5, color=REP, fontweight='bold')
+    axes[0].text(50.1, axes[0].get_ylim()[1] * 1.12, 'D wins it ▶', ha='left', fontsize=11.5, color=DEM, fontweight='bold')
+    axes[-1].set_xticks(range(44, 59, 2)); axes[-1].set_xticklabels([f'{v}%' for v in range(44, 59, 2)])
+    axes[-1].set_xlabel('Democratic share of the two-party vote in the swing district (dashed = average)', color=INK2)
+    save(fig, 'fig15_pivotal_district')
+
+
+# ---------------------------------------------------------------- 14 what a fraction of a seat means
+def fig_seat_odds():
+    df, _ = replay()
+    neu = df[df.objective == 'neutral']
+
+    def top(col):
+        v = neu[col]; return neu[v >= v.quantile(0.99)]
+    groups = [('All legal maps', neu), ('Best 1% at preserving\nresident submissions', top('src_resident__tcp')),
+              ('Best 1% at preserving\neconomic layers', top('src_economic__tcp'))]
+    cats = [('4 or fewer', lambda x: x <= 4, '#e8a59c'), ('5', lambda x: x == 5, '#8db8e8'), ('6 or more', lambda x: x >= 6, '#2a6ac2')]
+    fig, ax = plt.subplots(figsize=(12, 4.8))
+    fig.subplots_adjust(left=0.25, right=0.87, top=0.7, bottom=0.2)
+    header(fig, 'Which communities count sets the likely outcome', 'Share of maps by Democratic seats won (of 8), 2020 presidential vote')
+    y = np.arange(len(groups))[::-1]
+    for yi, (lab, g) in zip(y, groups):
+        left = 0
+        for name, f, col in cats:
+            w = 100 * f(g.dem_PRE20).mean()
+            ax.barh(yi, w, left=left, height=0.62, color=col, edgecolor='white', linewidth=2)
+            if w >= 6:
+                ax.text(left + w / 2, yi, f'{w:.0f}%', ha='center', va='center', fontsize=13, fontweight='bold',
+                        color='white' if col == '#2a6ac2' else INK)
+            left += w
+        ax.text(101, yi, f'avg {g.dem_PRE20.mean():.2f}', va='center', fontsize=11.5, color=INK2)
+    ax.set_yticks(y); ax.set_yticklabels([l for l, _ in groups], fontsize=12); ax.tick_params(axis='y', length=0)
+    ax.set_xlim(0, 100); ax.set_xticks([]); [ax.spines[k].set_visible(False) for k in ('left', 'bottom')]
+    fig.legend([Rectangle((0, 0), 1, 1, color=c) for _, _, c in cats], [f'{n} D seats' for n, _, _ in cats],
+               loc='lower center', ncol=3, bbox_to_anchor=(0.6, 0.02))
+    save(fig, 'fig14_seat_odds')
+
+
+# ---------------------------------------------------------------- 13 every metric is a lever
+def fig_metric_heatmap(coll='src_composite'):
+    d = pd.read_csv('data/derived/clean/metric_selection.csv')      # analysis/metric_selection.py
+    d = d[d.collection == coll]
+    EL = [('PRE20', '2020\nPresident'), ('USS20', '2020\nSenate'), ('GOV18', '2018\nGovernor'), ('SOS18', '2018\nSec. State'),
+          ('ATG18', '2018\nAtty Gen.'), ('PRE16', '2016\nPresident'), ('USS16', '2016\nSenate')]
+    rows = [('tcp', 'TCP'), ('effs', 'Effective splits'), None,
+            ('tcp_eqcoi', 'TCP (equal weights)'), ('cs', 'Split count'), ('frag', 'Fragments'),
+            ('se', 'Shannon entropy'), ('sre', 'Square-root entropy')]
+    M = np.full((len(rows), len(EL)), np.nan); SIG = np.zeros_like(M, bool)
+    for i, r in enumerate(rows):
+        if r is None: continue
+        g = d[d.metric == r[0]].set_index('election')
+        for j, (e, _) in enumerate(EL):
+            M[i, j] = g.loc[e, 'delta_seats']; SIG[i, j] = g.loc[e, 'ci_lo'] > 0 or g.loc[e, 'ci_hi'] < 0
+    fig = plt.figure(figsize=(12, 6.6))
+    header(fig, 'No preservation metric is neutral', f'Pick the 1% of neutral maps that best preserve {NAMES[coll].lower()} by each metric: change in D seats')
+    ax = fig.add_axes([0.3, 0.13, 0.62, 0.62])
+    cmap = plt.get_cmap('RdBu').copy(); cmap.set_bad('white')
+    ax.imshow(np.ma.masked_invalid(M), cmap=cmap, vmin=-0.45, vmax=0.45, aspect='auto')
+    for i in range(M.shape[0]):
+        for j in range(M.shape[1]):
+            if np.isnan(M[i, j]): continue
+            ax.text(j, i, f'{M[i, j]:+.2f}', ha='center', va='center', fontsize=12,
+                    color=('white' if abs(M[i, j]) > 0.27 else INK) if SIG[i, j] else '#a8a8a8')
+    ax.set_xticks(range(len(EL))); ax.set_xticklabels([l for _, l in EL], fontsize=11)
+    ax.set_yticks([i for i, r in enumerate(rows) if r]); ax.set_yticklabels([r[1] for r in rows if r], fontsize=12)
+    [sp.set_visible(False) for sp in ax.spines.values()]; ax.tick_params(length=0); ax.xaxis.tick_top()
+    from matplotlib.transforms import blended_transform_factory
+    tl = blended_transform_factory(fig.transFigure, ax.transData)
+    ax.text(0.03, -0.5, 'Weighted by population', transform=tl, fontsize=12.5, fontweight='bold', color=INK, va='center')
+    ax.text(0.03, 2.05, 'Every community counts equally', transform=tl, fontsize=12.5, fontweight='bold', color=INK, va='center')
+    fig.text(0.61, 0.065, 'Gray numbers: 95% interval includes 0', color=INK2, fontsize=11, ha='center')
+    fig.text(0.595, 0.025, '◀ more Republican seats', color=REP, fontsize=12, fontweight='bold', ha='right')
+    fig.text(0.625, 0.025, 'more Democratic seats ▶', color=DEM, fontsize=12, fontweight='bold', ha='left')
+    save(fig, 'fig13_metric_heatmap' if coll == 'src_composite' else f'fig13_metric_heatmap_{coll}')
 
 
 # ---------------------------------------------------------------- 12 feasibility rule
@@ -500,7 +641,7 @@ def fig_feasible():
     save(fig, 'fig12_feasibility_rule')
 
 
-FIGS = {'feasible': fig_feasible, 'three_levers': fig_three_levers, 'metric_lever': fig_metric_lever, 'concentration': fig_concentration, 'selection_elections': fig_selection_elections, 'enacted_pct': fig_enacted_percentiles, 'metrics': fig_metrics, 'composition': fig_composition, 'basin': fig_basin_map, 'headline': fig_headline,
+FIGS = {'competitiveness': fig_competitiveness, 'pivotal': fig_pivotal, 'seat_odds': fig_seat_odds, 'metric_heatmap': fig_metric_heatmap, 'feasible': fig_feasible, 'three_levers': fig_three_levers, 'metric_lever': fig_metric_lever, 'concentration': fig_concentration, 'selection_elections': fig_selection_elections, 'enacted_pct': fig_enacted_percentiles, 'metrics': fig_metrics, 'composition': fig_composition, 'basin': fig_basin_map, 'headline': fig_headline,
         'cherry': fig_cherry, 'elections': fig_elections, 'enacted': fig_enacted, 'weights': fig_weights}
 if __name__ == '__main__':
     for k in (sys.argv[1:] or FIGS):
