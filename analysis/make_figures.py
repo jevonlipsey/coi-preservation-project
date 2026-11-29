@@ -483,7 +483,7 @@ def fig_choices():
              [(top(f'{eco}__tcp'), 'Economic layers'), (top(f'{res}__tcp'), 'Resident submissions')]),
             ('How much does each community count?', 'Same communities and metric, two weightings',
              [(top(f'{res}__tcp_eqcoi'), 'Every community equal'), (top(f'{res}__tcp'), 'Weighted by population')]),
-            ('Which formula?', 'Same communities and weights, five formulas',
+            ('Which formula?', 'Same communities and weights, five formulas (larger under optimization)',
              [(eq[lo_k], lo_k), (eq[hi_k], hi_k)])]
     fig, ax = plt.subplots(figsize=(12, 6.4))
     fig.subplots_adjust(left=0.37, right=0.87, top=0.75, bottom=0.17)
