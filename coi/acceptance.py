@@ -488,7 +488,17 @@ def optimized_cs_margin_30_60(partition):
     return accepted
 
 
+def optimized_tcp_eq_simple_37_5(partition):
+    """simple_37_5 on equal-weight TCP (every community counts the same, regardless of population)."""
+    current_score = partition["eqcoi_tcp_score"]
+    previous_score = partition.parent["eqcoi_tcp_score"] if partition.parent else 0
+    if current_score > previous_score:
+        return True
+    return random.random() < 0.375
+
+
 STRATEGIES = {
+    "simple_eq_37_5": optimized_tcp_eq_simple_37_5,
     "neutral": always_accept,
     "optimized_tcp": optimized_tcp,
     "unoptimized": unoptimized_tcp,

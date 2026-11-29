@@ -196,6 +196,16 @@ def calculate_weighted_tcp(partition):
     return _compute_tcp(sss, meta, weights)
 
 
+def calculate_eqcoi_tcp(partition):
+    """tcp with every community weighted equally: the mean over communities of P(two members share a district).
+    requires '_coi_state' updater. Communities with no population are skipped."""
+    cdp = partition['_coi_state']
+    meta = _get_coi_meta(partition)
+    sss = _compute_sss(cdp, meta)
+    vals = [v for c, v in sss.items() if meta[c]['total_pop'] > 0]
+    return sum(vals) / len(vals) if vals else 1.0
+
+
 ### Partisan metrics
 
 def count_dem_wins(partition):

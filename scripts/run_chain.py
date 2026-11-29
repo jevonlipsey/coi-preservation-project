@@ -208,6 +208,7 @@ def run_chain(
         '_partisan_2p': scoring.partisan_data_2p,
         'dem_wins_2p': scoring.count_dem_wins_2p,
         'unweighted_tcp_score': scoring.calculate_unweighted_tcp,
+        'eqcoi_tcp_score': scoring.calculate_eqcoi_tcp,
         'weighted_tcp_score': scoring.calculate_weighted_tcp,
         'communities_split': scoring.communities_split,
         'effective_splits': scoring.effective_splits,
