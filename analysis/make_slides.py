@@ -1,0 +1,140 @@
+"""Simple one-point figures for talks (16:9, large text). Paper figures stay in make_figures.py.
+usage (repo root): python analysis/make_slides.py [keys...]   -> figures/slides/
+"""
+import sys, json
+import numpy as np, pandas as pd, matplotlib.pyplot as plt
+sys.path.insert(0, 'analysis')
+import figstyle
+from figstyle import *
+import make_figures as MF
+
+setup()
+plt.rcParams.update({'font.size': 18, 'xtick.labelsize': 16, 'ytick.labelsize': 18})
+OUT = figstyle.OUT / 'slides'; OUT.mkdir(parents=True, exist_ok=True)
+EL = {'PRE20': '2020 President', 'USS20': '2020 Senate', 'GOV18': '2018 Governor', 'SOS18': '2018 Sec. of State',
+      'ATG18': '2018 Atty General', 'PRE16': '2016 President', 'USS16': '2016 Senate'}
+
+
+def neutral():
+    df, en = MF.replay()
+    return df[df.objective == 'neutral'], en
+
+
+def top(neu, col, low=False):
+    v = neu[col]; q = v.quantile(0.01 if low else 0.99)
+    return neu[v <= q] if low else neu[v >= q]
+
+
+def title(fig, t, sub=None):
+    fig.text(0.5, 0.95, t, ha='center', va='top', fontsize=26, color=INK)
+    if sub: fig.text(0.5, 0.865, sub, ha='center', va='top', fontsize=17, color=INK2)
+
+
+def save(fig, name):
+    fig.savefig(OUT / f'{name}.png'); fig.savefig(OUT / f'{name}.pdf', metadata={'CreationDate': None}); plt.close(fig)
+    print('saved', OUT / f'{name}.png')
+
+
+def enacted_cd8():
+    g = json.load(open('data/inputs/coi-graphs/co_cog_src_resident.json'))
+    m = [n for n in g['nodes'] if int(n['district_2021']) == 8]
+    d, r = sum(n['PRE20D'] for n in m), sum(n['PRE20R'] for n in m)
+    return d / (d + r)
+
+
+# 1. the swing district sits within a point or two of 50%
+def swing_district():
+    neu, _ = neutral()
+    pts = [('Typical legal map', neu.r4.mean(), NEUTRAL),
+           ('Maps that best preserve\nresident submissions', top(neu, 'src_resident__tcp').r4.mean(), '#f47230'),
+           ('Maps that best preserve\neconomic layers', top(neu, 'src_economic__tcp').r4.mean(), '#5b3fb8'),
+           ('Enacted 2021 map (CO-8)', enacted_cd8(), ENACTED)]
+    fig, ax = plt.subplots(figsize=(13.33, 7.5))
+    fig.subplots_adjust(left=0.05, right=0.95, top=0.72, bottom=0.2)
+    title(fig, 'Swing-district vote share', 'Democratic share of the two-party vote in the 4th most Republican district, 2020 presidential vote')
+    ax.axvspan(47.5, 50, color=REP, alpha=0.07); ax.axvspan(50, 53.5, color=DEM, alpha=0.07)
+    ax.axvline(50, color=INK, lw=2)
+    ax.text(48.75, 4.55, 'Republican wins the seat', ha='center', fontsize=17, color=REP)
+    ax.text(51.75, 4.55, 'Democrat wins the seat', ha='center', fontsize=17, color=DEM)
+    for i, (lab, v, col) in enumerate(pts):
+        y = 3.6 - i
+        ax.plot([47.5, 53.5], [y, y], color='#ececec', lw=1, zorder=1)
+        ax.scatter(100 * v, y, s=420, color=col, zorder=3, edgecolor='white', linewidth=2)
+        ax.text(100 * v + (-0.12 if v < 0.5 else 0.12), y + 0.28, f'{100 * v:.1f}%', fontsize=18, color=INK, ha='right' if v < 0.5 else 'left')
+        ax.text(47.45, y, lab, fontsize=16, color=INK, ha='right', va='center')
+    ax.set_xlim(47.5, 53.5); ax.set_ylim(0.2, 4.9)
+    ax.set_xticks(range(48, 54)); ax.set_xticklabels([f'{v}%' for v in range(48, 54)])
+    ax.set_yticks([]); ax.spines['left'].set_visible(False)
+    fig.subplots_adjust(left=0.27)
+    fig.text(0.5, 0.06, 'In 2024 the real CO-8 race was decided by 0.8 points (49.0% to 48.2%).', ha='center', fontsize=16, color=INK2)
+    save(fig, 'slide1_swing_district')
+
+
+# 2. deciding how much each community counts moves seats (a collection is a 0/1 weighting)
+def importance():
+    neu, _ = neutral(); base = neu.dem_PRE20.mean()
+    eff = lambda col: top(neu, col).dem_PRE20.mean() - base
+    bars = [('Resident submissions,\nweighted by population', eff('src_resident__tcp'), '#f47230'),
+            ('Resident submissions,\nevery community equal', eff('src_resident__tcp_eqcoi'), '#f7a77f'),
+            ('Economic layers,\nwithout the Denver Basin', eff('src_economic__tcp_small'), '#9d8ad8'),
+            ('Economic layers,\nall communities', eff('src_economic__tcp'), '#5b3fb8')]
+    fig, ax = plt.subplots(figsize=(13.33, 7.5))
+    fig.subplots_adjust(left=0.33, right=0.9, top=0.74, bottom=0.14)
+    title(fig, 'Change in expected Democratic seats', 'Best 1% of legal maps at preserving each set of communities, 2020 presidential vote')
+    y = np.arange(len(bars))[::-1]
+    ax.axvline(0, color=INK2, lw=1.5)
+    for yi, (lab, v, col) in zip(y, bars):
+        ax.barh(yi, v, height=0.6, color=col)
+        ax.text(v + (0.015 if v > 0 else -0.015), yi, f'{v:+.2f}', va='center', ha='left' if v > 0 else 'right', fontsize=20, color=INK)
+    ax.set_yticks(y); ax.set_yticklabels([b[0] for b in bars], fontsize=17); ax.tick_params(axis='y', length=0)
+    ax.set_xlim(-0.55, 0.55); ax.spines['left'].set_visible(False)
+    ax.set_xlabel('Democratic seats, relative to all legal maps (4.69 of 8)', fontsize=16, color=INK2)
+    save(fig, 'slide2_importance')
+
+
+# 3. with the weights fixed, the formula barely matters
+def formula():
+    d = pd.read_csv('data/derived/clean/metric_selection.csv')
+    d = d[(d.collection == 'src_resident') & (d.election == 'PRE20')].set_index('metric').delta_seats
+    rows = [('TCP', 'tcp', True), ('Effective splits', 'effs', True), ('TCP', 'tcp_eqcoi', False), ('Split count', 'cs', False),
+            ('Fragments', 'frag', False), ('Shannon entropy', 'se', False), ('Square-root entropy', 'sre', False)]
+    fig, ax = plt.subplots(figsize=(13.33, 7.5))
+    fig.subplots_adjust(left=0.3, right=0.88, top=0.74, bottom=0.14)
+    title(fig, 'Change in expected Democratic seats, by metric', 'Best 1% of legal maps at preserving resident submissions, 2020 presidential vote')
+    y = np.array([6.6, 5.6, 3.6, 2.6, 1.6, 0.6, -0.4])
+    for yi, (lab, m, pop) in zip(y, rows):
+        v = d[m]; col = '#f47230' if pop else '#f7a77f'
+        ax.plot([0, v], [yi, yi], color=col, lw=5, solid_capstyle='round')
+        ax.scatter(v, yi, s=260, color=col, zorder=3)
+        ax.text(v + 0.02, yi, f'{v:+.2f}', va='center', fontsize=18, color=INK)
+    ax.set_yticks(y); ax.set_yticklabels([r[0] for r in rows], fontsize=17); ax.tick_params(axis='y', length=0)
+    ax.text(-0.02, 7.45, 'Weighted by population', fontsize=18, color=INK, transform=ax.get_yaxis_transform(), ha='right')
+    ax.text(-0.02, 4.45, 'Every community equal', fontsize=18, color=INK, transform=ax.get_yaxis_transform(), ha='right')
+    ax.set_xlim(0, 0.5); ax.set_ylim(-1, 7.9); ax.spines['left'].set_visible(False)
+    ax.set_xlabel('Democratic seats, relative to all legal maps', fontsize=16, color=INK2)
+    save(fig, 'slide3_formula')
+
+
+# 4. the choice matters in close elections
+def close_elections():
+    neu, _ = neutral()
+    comp = pd.read_parquet('data/derived/clean/competitiveness.parquet').groupby('election').n_within_2pts.mean()
+    sw = {e: abs(top(neu, 'src_resident__tcp')[f'dem_{e}'].mean() - top(neu, 'src_economic__tcp')[f'dem_{e}'].mean()) for e in EL}
+    order = sorted(EL, key=lambda e: comp[e])
+    fig, ax = plt.subplots(figsize=(13.33, 7.5))
+    fig.subplots_adjust(left=0.27, right=0.92, top=0.74, bottom=0.14)
+    title(fig, 'Seat swing from the choice of communities, by election', 'Resident submissions vs. economic layers; elections ordered by how many districts are near 50%')
+    y = np.arange(len(order))
+    for yi, e in zip(y, order):
+        ax.barh(yi, sw[e], height=0.62, color='#f47230' if e == 'PRE20' else '#c9c9c9')
+        ax.text(sw[e] + 0.012, yi, f'{sw[e]:.2f} seats', va='center', fontsize=17, color=INK)
+    ax.set_yticks(y); ax.set_yticklabels([EL[e] for e in order], fontsize=17); ax.tick_params(axis='y', length=0)
+    ax.set_xlim(0, 1.0); ax.spines['left'].set_visible(False); ax.set_xticks([])
+    ax.text(0.5, -0.11, 'More competitive elections at the top', transform=ax.transAxes, ha='center', fontsize=16, color=INK2)
+    save(fig, 'slide4_close_elections')
+
+
+SLIDES = {'swing': swing_district, 'importance': importance, 'formula': formula, 'close': close_elections}
+if __name__ == '__main__':
+    for k in (sys.argv[1:] or SLIDES):
+        SLIDES[k]()
