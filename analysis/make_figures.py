@@ -379,41 +379,49 @@ def fig_concentration():
 
 # ---------------------------------------------------------------- 11
 def fig_metric_lever():
+    """Pressure chains on the same communities under three rules: population-weighted TCP, equal-weight TCP, split count."""
     df, _ = replay()
     neu = df[df.objective == 'neutral']
     nm, nse = chain_mean_se(neu, 'dem_PRE20')
-    fig, ax = plt.subplots(figsize=(12, 5.6))
-    fig.subplots_adjust(left=0.27, right=0.9, top=0.74, bottom=0.2)
-    header(fig, 'Seat change under TCP and split-count pressure', 'Same communities, two ways to score "preserved": change in expected Democratic seats')
+    rules = [('tcp', 'TCP, population weights', dict(color=PRESSURE, edgecolor=PRESSURE)),
+             ('tcp_eq', 'TCP, equal weights', dict(color='#f9c4a6', edgecolor=PRESSURE)),
+             ('cs', 'Split count (equal weights)', dict(color='white', edgecolor=PRESSURE))]
+    rules = [r for r in rules if (df.objective == r[0]).any()]
+    fig, ax = plt.subplots(figsize=(12, 5.8))
+    fig.subplots_adjust(left=0.22, right=0.62, top=0.74, bottom=0.2)
+    header(fig, 'Seat change under three pressure rules', 'Change in expected Democratic seats relative to neutral plans, 2020 presidential vote')
     y = np.arange(len(ORDER))[::-1]
     ax.axvline(0, color=NEUTRAL, lw=1.5, zorder=1)
+    from matplotlib.transforms import blended_transform_factory
+    tc = blended_transform_factory(ax.transAxes, ax.transData)
+    short = {'tcp': 'TCP\n(population)', 'tcp_eq': 'TCP\n(equal)', 'cs': 'Split count\n(equal)'}
+    xcol = {r[0]: 1.1 + 0.19 * k for k, r in enumerate(rules)}
+    for obj, lab, st in rules:
+        ax.text(xcol[obj], len(ORDER) - 0.45, short[obj], ha='center', va='bottom', fontsize=11, color=INK2, transform=tc, clip_on=False)
     for yi, m in zip(y, ORDER):
         d = {}
-        for obj in ('tcp', 'cs'):
+        for obj, _, _ in rules:
             g = df[(df.objective == obj) & (df.chain_map == m)]
             if len(g):
                 mm, se = chain_mean_se(g, 'dem_PRE20'); d[obj] = (mm - nm, 1.96 * np.hypot(se, nse))
-        if len(d) == 2:
-            ax.plot([d['tcp'][0], d['cs'][0]], [yi, yi], color='#d8d8d8', lw=3, zorder=1, solid_capstyle='round')
-        for obj, (v, ci) in d.items():
-            ax.errorbar(v, yi, xerr=ci, fmt='none', ecolor=INK2, elinewidth=1.2, capsize=3, zorder=2)
-            ax.scatter(v, yi, s=150, zorder=3, color=PRESSURE if obj == 'tcp' else 'white',
-                       edgecolor=PRESSURE, linewidth=2.2)
-        for obj in d:
-            v, ci = d[obj]; other = d.get('cs' if obj == 'tcp' else 'tcp', (v - 1, 0))[0]
-            sgn = 1 if v >= other else -1
-            ax.text(v + sgn * (ci + 0.03), yi + 0.02, f'{v:+.2f}', va='center', ha='left' if sgn > 0 else 'right',
-                    fontsize=12, fontweight='bold' if obj == 'tcp' else 'normal', color=INK if obj == 'tcp' else INK2,
-                    bbox=dict(facecolor='white', edgecolor='none', pad=0.5), zorder=4)
+        if len(d) > 1:
+            vs = [v for v, _ in d.values()]
+            ax.plot([min(vs), max(vs)], [yi, yi], color='#d8d8d8', lw=3, zorder=1, solid_capstyle='round')
+        for obj, lab, st in rules:
+            if obj not in d:
+                ax.text(xcol[obj], yi, '—', ha='center', va='center', fontsize=12, color=INK2, transform=tc, clip_on=False); continue
+            v, ci = d[obj]
+            ax.errorbar(v, yi, xerr=ci, fmt='none', ecolor=INK2, elinewidth=1.1, capsize=3, zorder=2)
+            ax.scatter(v, yi, s=140, zorder=3, linewidth=2, **st)
+            ax.text(xcol[obj], yi, f'{v:+.2f}', ha='center', va='center', fontsize=12, color=INK, transform=tc, clip_on=False)
     ylabels(ax, ORDER, y)
     ax.set_xlim(-0.4, 0.4); ax.spines['left'].set_visible(False)
-    ax.set_xlabel(f'0 = neutral maps ({nm:.2f} Democratic seats on average)', color=INK2)
-    ax.text(-0.39, y[0] + 0.62, '◀ more Republican', color=REP, fontsize=12, fontweight='bold')
-    ax.text(0.39, y[0] + 0.62, 'more Democratic ▶', color=DEM, fontsize=12, fontweight='bold', ha='right')
+    ax.set_xlabel(f'0 = neutral plans ({nm:.2f} Democratic seats on average)', color=INK2)
+    ax.text(-0.39, y[0] + 0.62, '◀ more Republican', color=REP, fontsize=12)
+    ax.text(0.39, y[0] + 0.62, 'more Democratic ▶', color=DEM, fontsize=12, ha='right')
     ax.set_ylim(-0.6, len(ORDER) - 0.2)
-    fig.legend([Line2D([], [], ls='', marker='o', ms=11, color=PRESSURE, mec=PRESSURE),
-                Line2D([], [], ls='', marker='o', ms=11, mfc='white', mec=PRESSURE, mew=2)],
-               ['Pressure to raise TCP', 'Pressure to reduce split count'], loc='lower center', ncol=2, bbox_to_anchor=(0.58, 0.01))
+    fig.legend([Line2D([], [], ls='', marker='o', ms=11, mfc=st['color'], mec=st['edgecolor'], mew=2) for _, _, st in rules],
+               [lab for _, lab, _ in rules], loc='lower center', ncol=len(rules), bbox_to_anchor=(0.45, 0.01))
     save(fig, 'fig11_metric_lever')
 
 

@@ -92,26 +92,49 @@ def importance():
     save(fig, 'slide2_importance')
 
 
-# 3. with the weights fixed, the formula barely matters
+# 3. weights and formula, under both ways of measuring
+def pressure_effect(obj, rule, coll, base):
+    """Mean D seats (2020 Pres, two-party) of a pressure chain pair relative to neutral. Uses the replay when the
+    chains have been replayed; otherwise reads the chain logs directly (marks the result provisional)."""
+    df, _ = MF.replay()
+    g = df[(df.objective == obj) & (df.chain_map == coll)]
+    if len(g):
+        return g.groupby('rep').dem_PRE20.mean().mean() - base, False
+    import glob
+    vals = []
+    for f in sorted(glob.glob(f'data/chains/{obj}/{coll}/cog/county_55_coi_0/*{rule}_test_weights_750000_v*.csv')):
+        d = pd.read_csv(f, usecols=['step', 'dem_wins_2p']); vals.append(d[d.step >= 10000].dem_wins_2p.mean() - base)
+    return float(np.mean(vals)), True
+
+
 def formula():
-    d = pd.read_csv('data/derived/clean/metric_selection.csv')
-    d = d[(d.collection == 'src_resident') & (d.election == 'PRE20')].set_index('metric').delta_seats
-    rows = [('TCP', 'tcp', True), ('Effective splits', 'effs', True), ('TCP', 'tcp_eqcoi', False), ('Split count', 'cs', False),
-            ('Fragments', 'frag', False), ('Shannon entropy', 'se', False), ('Square-root entropy', 'sre', False)]
+    neu, _ = neutral(); base = neu.dem_PRE20.mean()
+    sel = pd.read_csv('data/derived/clean/metric_selection.csv')
+    sel = sel[(sel.collection == 'src_resident') & (sel.election == 'PRE20')].set_index('metric').delta_seats
+    p_tcp, _ = pressure_effect('tcp', 'simple_37_5', 'src_resident', base)
+    p_eq, prov = pressure_effect('tcp_eq', 'simple_eq_37_5', 'src_resident', base)
+    p_cs, _ = pressure_effect('cs', 'simple_cs_37_5', 'src_resident', base)
+    groups = [('Picking the best 1%\nof legal maps', [sel['tcp'], sel['tcp_eqcoi'], sel['cs']]),
+              ('A mapmaker\noptimizing the score', [p_tcp, p_eq, p_cs])]
+    labs = ['TCP, population weights', 'TCP, equal weights', 'Split count (equal weights)']
+    cols = ['#f47230', '#f9c4a6', 'white']
     fig, ax = plt.subplots(figsize=(13.33, 7.5))
-    fig.subplots_adjust(left=0.3, right=0.88, top=0.74, bottom=0.14)
-    title(fig, 'Change in expected Democratic seats, by metric', 'Best 1% of legal maps at preserving resident submissions, 2020 presidential vote')
-    y = np.array([6.6, 5.6, 3.6, 2.6, 1.6, 0.6, -0.4])
-    for yi, (lab, m, pop) in zip(y, rows):
-        v = d[m]; col = '#f47230' if pop else '#f7a77f'
-        ax.plot([0, v], [yi, yi], color=col, lw=5, solid_capstyle='round')
-        ax.scatter(v, yi, s=260, color=col, zorder=3)
-        ax.text(v + 0.02, yi, f'{v:+.2f}', va='center', fontsize=18, color=INK)
-    ax.set_yticks(y); ax.set_yticklabels([r[0] for r in rows], fontsize=17); ax.tick_params(axis='y', length=0)
-    ax.text(-0.02, 7.45, 'Weighted by population', fontsize=18, color=INK, transform=ax.get_yaxis_transform(), ha='right')
-    ax.text(-0.02, 4.45, 'Every community equal', fontsize=18, color=INK, transform=ax.get_yaxis_transform(), ha='right')
-    ax.set_xlim(0, 0.5); ax.set_ylim(-1, 7.9); ax.spines['left'].set_visible(False)
-    ax.set_xlabel('Democratic seats, relative to all legal maps', fontsize=16, color=INK2)
+    fig.subplots_adjust(left=0.08, right=0.97, top=0.74, bottom=0.2)
+    title(fig, 'Change in expected Democratic seats, resident submissions', 'Three ways to score preservation, under two ways of choosing maps (2020 presidential vote)')
+    w = 0.26
+    for gi, (gl, vals) in enumerate(groups):
+        for k, (v, c) in enumerate(zip(vals, cols)):
+            x = gi + (k - 1) * w
+            ax.bar(x, v, width=w * 0.92, color=c, edgecolor='#f47230', linewidth=2)
+            ax.text(x, v + (0.012 if v >= 0 else -0.012), f'{v:+.2f}', ha='center', va='bottom' if v >= 0 else 'top', fontsize=18, color=INK)
+    ax.axhline(0, color=INK2, lw=1.2)
+    ax.set_xticks(range(len(groups))); ax.set_xticklabels([g for g, _ in groups], fontsize=18); ax.tick_params(axis='x', length=0)
+    ax.set_ylim(-0.12, 0.5); ax.set_yticks([0, 0.2, 0.4]); ax.set_ylabel('Democratic seats vs. all legal maps', fontsize=16, color=INK2)
+    ax.spines['bottom'].set_visible(False)
+    fig.legend([plt.Rectangle((0, 0), 1, 1, facecolor=c, edgecolor='#f47230', linewidth=2) for c in cols], labs,
+               loc='lower center', ncol=3, fontsize=15, bbox_to_anchor=(0.52, 0.02))
+    if prov:
+        fig.text(0.97, 0.77, 'Light bar on the right is provisional: those chains are half finished.', ha='right', fontsize=13, color=INK2)
     save(fig, 'slide3_formula')
 
 
