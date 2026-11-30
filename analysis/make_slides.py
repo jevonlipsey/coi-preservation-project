@@ -319,7 +319,47 @@ def toy_weights():
     save(fig, 'slide_toy_weights')
 
 
-SLIDES = {'toy_metrics': toy_metrics, 'toy_weights': toy_weights, 'collections': collection_maps, 'swing': swing_district, 'importance': importance, 'formula': formula, 'close': close_elections}
+# where keeping a resident community whole moves seats
+def community_influence_map():
+    import geopandas as gpd
+    from matplotlib.colors import TwoSlopeNorm
+    counties = gpd.read_parquet('data/derived/co_counties.parquet'); crs = counties.crs
+    g = gpd.read_file('data/inputs/coi-maps/src_resident.geojson').to_crs(crs)
+    d = pd.read_csv('data/derived/clean/community_influence.csv'); d = d[d.collection == 'src_resident']
+    g = g.merge(d, left_on='entry_ID', right_on='coi_id')
+    g['show'] = (g.whole_rate > 0.05) & (g.whole_rate < 0.95)
+    g = g.sort_values('Shape__Are', ascending=False)
+    norm = TwoSlopeNorm(vmin=-0.4, vcenter=0, vmax=0.4); cmap = plt.get_cmap('RdBu')
+    fig = plt.figure(figsize=(13.33, 7.5))
+    title(fig, 'Seat change when a resident-submitted community is kept whole',
+          'Average D seats of legal maps that keep the community whole, minus maps that split it (2020 presidential vote)')
+    zoom = (480000, 4250000, 560000, 4450000)   # Denver to Colorado Springs, EPSG:26913-like metres
+    for k, (rect, bounds, lab) in enumerate([([0.02, 0.1, 0.5, 0.72], None, 'Colorado'), ([0.55, 0.07, 0.28, 0.66], 'front', 'Denver to Colorado Springs')]):
+        ax = fig.add_axes(rect)
+        counties.boundary.plot(ax=ax, color='#d9d9d9', linewidth=0.5)
+        g[~g.show].plot(ax=ax, color='#e9e9e9', edgecolor='white', linewidth=0.2)
+        g[g.show].plot(ax=ax, column='delta_PRE20', cmap=cmap, norm=norm, edgecolor='white', linewidth=0.25)
+        if bounds:
+            from shapely.geometry import Point
+            cities = gpd.GeoSeries([Point(-104.99, 39.74), Point(-104.82, 38.83)], crs=4326).to_crs(crs)
+            (dx, dy), (sx, sy) = [(p_.x, p_.y) for p_ in cities]
+            ax.set_xlim(min(dx, sx) - 45000, max(dx, sx) + 45000); ax.set_ylim(sy - 30000, dy + 30000)
+            for (x_, y_), nm in [((dx, dy), 'Denver'), ((sx, sy), 'Colorado Springs')]:
+                ax.plot(x_, y_, 'o', ms=6, color=INK, mec='white', mew=1.2, zorder=5)
+                ax.annotate(nm, (x_, y_), xytext=(8, -4), textcoords='offset points', fontsize=14, color=INK, zorder=6,
+                            path_effects=[__import__('matplotlib.patheffects', fromlist=['x']).withStroke(linewidth=3, foreground='white')])
+        ax.set_axis_off(); ax.set_aspect('equal'); ax.set_title(lab, fontsize=16, color=INK2)
+    cax = fig.add_axes([0.87, 0.25, 0.018, 0.45])
+    cb = plt.colorbar(plt.cm.ScalarMappable(norm=norm, cmap=cmap), cax=cax); cb.outline.set_visible(False)
+    cb.set_ticks([-0.4, -0.2, 0, 0.2, 0.4]); cb.ax.tick_params(labelsize=13)
+    fig.text(0.865, 0.74, 'more Democratic\nwhen kept whole', fontsize=12.5, color=DEM, ha='left')
+    fig.text(0.865, 0.2, 'more Republican\nwhen kept whole', fontsize=12.5, color=REP, ha='left', va='top')
+    fig.text(0.5, 0.035, 'Gray: kept whole by almost every legal map (or almost none), so whole vs. split says little. Denver has the most submissions but little effect; Colorado Springs is the pivot.',
+             ha='center', fontsize=12.5, color=INK2)
+    save(fig, 'slide_community_influence')
+
+
+SLIDES = {'influence': community_influence_map, 'toy_metrics': toy_metrics, 'toy_weights': toy_weights, 'collections': collection_maps, 'swing': swing_district, 'importance': importance, 'formula': formula, 'close': close_elections}
 if __name__ == '__main__':
     for k in (sys.argv[1:] or SLIDES):
         SLIDES[k]()
