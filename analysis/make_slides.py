@@ -359,7 +359,45 @@ def community_influence_map():
     save(fig, 'slide_community_influence')
 
 
-SLIDES = {'influence': community_influence_map, 'toy_metrics': toy_metrics, 'toy_weights': toy_weights, 'collections': collection_maps, 'swing': swing_district, 'importance': importance, 'formula': formula, 'close': close_elections}
+# two real legal maps: Springs communities kept whole vs split
+def springs_side_by_side():
+    import geopandas as gpd
+    from matplotlib.colors import TwoSlopeNorm
+    import matplotlib.patheffects as pe_
+    v = gpd.read_file('data/inputs/census_vtds/co.shp')
+    nodes = json.load(open('data/inputs/coi-graphs/co_cog_src_resident.json'))['nodes']
+    assert len(v) == len(nodes)
+    plans = np.load('data/derived/springs_example_plans.npy'); meta = pd.read_csv('data/derived/springs_example_plans.csv')
+    d = np.array([nd['PRE20D'] for nd in nodes], float); r = np.array([nd['PRE20R'] for nd in nodes], float)
+    counties = gpd.read_parquet('data/derived/co_counties.parquet').to_crs(v.crs)
+    elpaso = counties[counties.COUNTYFP20 == '041']
+    res = gpd.read_file('data/inputs/coi-maps/src_resident.geojson').to_crs(v.crs)
+    infl = pd.read_csv('data/derived/clean/community_influence.csv')
+    ids = set(infl[(infl.collection == 'src_resident') & (infl.main_county.astype(str).str.zfill(3) == '041')].coi_id)
+    res = res[res.entry_ID.isin(ids)]
+    norm = TwoSlopeNorm(vmin=0.3, vcenter=0.5, vmax=0.7)
+    fig, axes = plt.subplots(1, 2, figsize=(13.33, 7.5))
+    fig.subplots_adjust(left=0.01, right=0.99, top=0.76, bottom=0.17, wspace=0.04)
+    title(fig, 'Two legal maps: Colorado Springs communities kept whole vs. split',
+          'Districts shaded by 2020 presidential vote; El Paso County outlined; its resident-submitted communities in green')
+    labs = [('Springs communities kept whole', 'El Paso County in one district'), ('Springs communities split', 'El Paso County across three districts')]
+    for ax, plan, (l1, l2), (_, row) in zip(axes, plans, labs, meta.iterrows()):
+        g = v[['geometry']].copy(); g['dist'] = plan
+        dd, rr = np.bincount(plan, d, 8), np.bincount(plan, r, 8); share = dd / (dd + rr)
+        dis = g.dissolve('dist').reset_index(); dis['share'] = share[dis.dist]
+        dis.plot(ax=ax, column='share', cmap='RdBu', norm=norm, edgecolor='white', linewidth=1.2)
+        res.plot(ax=ax, facecolor='none', edgecolor='#00b894', linewidth=0.8)
+        elpaso.boundary.plot(ax=ax, color=INK, linewidth=2)
+        ax.set_axis_off(); ax.set_aspect('equal'); ax.set_title(l1, fontsize=19, color=INK, pad=4)
+        sw = np.sort(share)[3]
+        ax.text(0.5, -0.03, f'{l2}\nswing district {100 * sw:.1f}% Democratic  ·  {int((share > 0.5).sum())} of 8 seats Democratic',
+                transform=ax.transAxes, ha='center', va='top', fontsize=15, color=INK)
+    fig.text(0.5, 0.03, 'Keeping the Springs together keeps Republican El Paso in one district. Splitting it sends those voters into a neighboring district and tips it.',
+             ha='center', fontsize=13.5, color=INK2)
+    save(fig, 'slide_springs_maps')
+
+
+SLIDES = {'springs': springs_side_by_side, 'influence': community_influence_map, 'toy_metrics': toy_metrics, 'toy_weights': toy_weights, 'collections': collection_maps, 'swing': swing_district, 'importance': importance, 'formula': formula, 'close': close_elections}
 if __name__ == '__main__':
     for k in (sys.argv[1:] or SLIDES):
         SLIDES[k]()
