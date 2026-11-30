@@ -102,6 +102,8 @@ Keep an eye on two of these maps: the green one, communities residents drew them
 
 - If asked whether the economic result is just the giant oil and gas polygon (the Denver Basin, 4.4 million people, about 90 percent of that list's population): it's part of the story, not all of it. Dropping every community bigger than one district removes only that polygon. The economic effect halves, from −0.42 to −0.20 seats, but still leans Republican, and the gap with the resident list is still about 0.6 seats. (Backup: communities too big to keep whole.)
 
+If asked why oil and gas fields or ski areas count as communities: people live and work there, and decisions about energy, public lands and tourism shape their daily lives together. Colorado's own definition of a community of interest includes shared economic and industry interests that federal policy can affect, and most ski areas sit on federal Forest Service land. These layers also came from the state's own redistricting portal. Whether they should count is exactly the kind of choice we're saying should be made in public.
+
 ## 8. We compared 1.18 million legal maps
 
 Here's the experiment.
