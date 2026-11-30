@@ -6,7 +6,7 @@ G=data/gallery; R=cog/county_55_coi_0; V=videos; mkdir -p $V
 python analysis/make_video.py $V/lever_metric.mp4 "Same communities, two ways to measure" "Resident-submitted communities · Congress · 2020 presidential votes" \
   "Pressure to raise TCP=$G/tcp/src_resident/$R/colorado_cog_src_resident_simple_37_5_test_weights_750000_v1" \
   "Pressure to reduce split count=$G/cs/src_resident/$R/colorado_cog_src_resident_simple_cs_37_5_test_weights_750000_v1"
-python analysis/make_video.py $V/lever_communities.mp4 "Same metric, different communities" "TCP pressure · Congress · 2020 presidential votes" \
+VIDEO_COLORS="#00b894,#6a4ce2" python analysis/make_video.py $V/lever_communities.mp4 "Same metric, different communities" "TCP pressure · Congress · 2020 presidential votes" \
   "Preserve resident submissions=$G/tcp/src_resident/$R/colorado_cog_src_resident_simple_37_5_test_weights_750000_v1" \
   "Preserve economic layers=$G/tcp/src_economic/$R/colorado_cog_src_economic_simple_37_5_test_weights_750000_v1"
 if [[ -f data/chains/tcp/src_economic_small/$R/colorado_cog_src_economic_small_simple_37_5_test_weights_750000_v1.parquet || $(wc -l < data/chains/tcp/src_economic_small/$R/colorado_cog_src_economic_small_simple_37_5_test_weights_750000_v1.csv 2>/dev/null || echo 0) -gt 750000 ]]; then

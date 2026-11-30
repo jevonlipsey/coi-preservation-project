@@ -21,7 +21,7 @@ from coi.chainio import read_chain
 
 DEN = (452_000, 4_352_000, 548_000, 4_448_000)   # Denver-metro inset box, EPSG:32613
 BASELINE = 4.69   # neutral ensemble mean (Congress, county 0.55, PRE20 two-party)
-LINE_COLORS = [fs.PRESSURE, '#5b3fb8']      # chain 1 orange, chain 2 purple (identity only)
+LINE_COLORS = os.environ.get('VIDEO_COLORS', f'{fs.PRESSURE},#5b3fb8').split(',')   # one color per chain; set VIDEO_COLORS to match the collections
 SHARE_CMAP = LinearSegmentedColormap.from_list('dr', ['#c8343a', '#f2b6b4', '#f4f4f4', '#aecdf2', '#2266c4'])
 
 
