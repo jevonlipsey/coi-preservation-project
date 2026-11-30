@@ -153,7 +153,7 @@ This is what most people picture when they hear "gerrymandering": a strange shap
 Now look at North Carolina. The districts look ordinary. But the legislators said openly that they drew this map, using past election results, to elect 10 Republicans and 3 Democrats. In 2018 Republicans won about half the votes and 10 of the 13 seats.
 Federal courts tried to strike it down, but in 2019 the U.S. Supreme Court said federal courts can't decide partisan gerrymandering cases. What stopped it was a North Carolina state court, using the state's own constitution. The redrawn map elected 8 Republicans and 5 Democrats in 2020.
 So the rules states write for themselves, like "keep communities together," are what's left.
-And with computers, you don't need strange shapes. You can generate millions of normal-looking, legal maps and pick the one you like, with a good-sounding reason. "We kept communities together" is one of the best-sounding reasons there is.
+And with computers, you don't need strange shapes. You can generate millions of normal-looking, legal maps and pick the one you like, with a good-sounding reason. "We kept communities together" is a reason almost everyone agrees with.
 """)
 _, ph = picture(s, f'{OLD}/pa_map.png', 0.6, 1.35, 4.2, 2.75)
 text(s, 0.6, 1.35 + ph + 0.08, 4.2, 0.9, ["Pennsylvania's 7th District (drawn 2011): an obvious shape, struck down by the state's supreme court in 2018."],
@@ -188,7 +188,7 @@ s = new_slide('We measure preservation with TCP', """
 To measure how well a map keeps a community together, we use Total Community Preservation, or TCP.
 It answers one plain question: pick two people from the same community at random. What's the chance they end up in the same district?
 If the community is kept whole, that's 100 percent. Split down the middle, it's 50 percent. A small 90/10 trim, which equal population forces all the time, still scores 0.82.
-Compare that to just counting splits: both of these count as "one split." TCP can tell a nibble from a cut, and you can explain it to anyone.
+Compare that to just counting splits: both of these count as "one split." TCP can tell a small trim from a real split, and it's easy to explain.
 """)
 _, ph = picture(s, f'{OLD}/tcp_5050.png', 0.8, 1.35, 4.0, 2.85)
 picture(s, f'{OLD}/tcp_9010.png', 5.2, 1.35, 4.0, 2.85)
@@ -209,7 +209,7 @@ So "preserve communities" isn't one rule. Someone has to decide which communitie
 fig_slide('We tested five real lists of communities', 'slide0_collections',
           "All five come from Colorado's 2021 redistricting public portal. Each list comes from one kind of source; the last combines them. "
           'Darker areas are overlapping communities.', """
-We didn't make these up. In 2021 Colorado collected community maps from the public and from state agencies. We sorted them into five lists, each from one kind of source:
+These all come from Colorado's own process. In 2021 Colorado collected community maps from the public and from state agencies. We sorted them into five lists, each from one kind of source:
 maps drawn by residents, library and park districts, disadvantaged communities and tribal lands, economic regions like oil and gas and ski areas, and everything combined.
 Each is a reasonable answer to "which communities should we keep together?" The question is whether the answer you pick changes the outcome.
 """)
@@ -239,7 +239,7 @@ fig_slide('Which communities count shifts the delegation', 'slide2_importance',
 This is the main result. Each bar compares the best-preserving maps for one list with all legal maps.
 Keep the communities residents drew together, and Democrats gain about four-tenths of a seat. Keep the economic regions together, and Republicans gain about the same.
 What that means in practice: across all legal maps, 4–4 versus 5–3 is close to a coin flip. Pick the resident list and Democrats win five or more seats in 90 percent of maps. Pick the economic list and it's 4–4 in 75 percent.
-Same rules, same pile of legal maps, no weird shapes. Just a different answer to "which communities?"
+The rules and the pile of legal maps are the same, and none of these maps has a strange shape. Only the list of communities changed.
 And look at the second bar: same resident communities, but counting each community equally instead of by population. The effect drops by two-thirds. How much each community counts matters too.
 """)
 
@@ -272,18 +272,18 @@ Here's why. Every district needs the same number of people, and most Coloradans 
 Keep it whole, and it fills one district by itself: a safe Republican seat, with all of the Springs' Republican voters inside it. The other districts get built from what's left, and the toss-up district ends up 51 percent Democratic. Democrats win five or more seats in 69 percent of these maps.
 Split it, and about a third of El Paso has to go into a neighboring district. That district now has too many people, so it gives some away to the next one, and so on up the Front Range, like dominoes. When it settles, the toss-up district is a different mix, usually up north in Weld and Larimer, and a point more Republican. Democrats win five or more seats in only 40 percent of these maps.
 So the Springs aren't in the swing district. They're the first domino.
-Meanwhile Denver sent more than half of the community maps residents drew, but Denver is so Democratic that no line inside it changes a winner. It's not who speaks up the most; it's where a community sits.
+Meanwhile Denver sent more than half of the community maps residents drew, but Denver is so Democratic that no line inside it changes a winner. What matters is where a community sits, more than how many people spoke up for it.
 """)
 
 # 12 no neutral
 s = new_slide('There is no neutral choice', """
-So can we just pick the neutral option? We looked, and there isn't one.
+So is there a neutral option? We looked, and we couldn't find one.
 Count communities by population, and a few big ones steer the map. In Colorado the biggest communities are suburbs, around Colorado Springs, in Douglas County, in Weld County. Keeping them whole packs Republican-leaning voters together, which helps Democrats.
 Count every community equally, and hundreds of small neighborhoods count just as much as those suburbs. Most of them are in Democratic areas like Denver. Keeping those whole packs Democrats together, and maps lean slightly Republican in almost every election.
 That's our explanation, and it matches a known pattern: Democrats are concentrated in cities, so rules that reward keeping small local areas together tend to pack them.
 Even Colorado's county rule moves the expected delegation by about half a seat on its own.
 And keeping a huge community whole packs its voters. The oil and gas region in our data holds 4.4 million people. No map can keep it whole, so we drop any community bigger than one district.
-The honest goal isn't a neutral rule. It's a stated one.
+So the goal isn't a perfectly neutral rule, because there isn't one. It's a rule whose choices are written down.
 """)
 text(s, 0.9, 1.45, 8.2, 2.9, [
     [('Weight by population: ', True), ('the biggest communities, suburbs around Colorado Springs and Denver, steer the map.', False)],
@@ -291,16 +291,16 @@ text(s, 0.9, 1.45, 8.2, 2.9, [
     [('Keep counties whole: ', True), ('moves the expected delegation about half a seat on its own.', False)],
     [('Keep a huge community whole: ', True), ('packs its voters. The Denver Basin oil and gas region holds 4.4 million people, six districts\' worth.', False)]],
     size=14.5, space=9, bullets=True)
-text(s, 0.9, 4.45, 8.2, 0.6, ["The goal can't be a neutral rule. It can be a stated one."], size=19, font=TITLE_FONT, align=PP_ALIGN.CENTER)
+text(s, 0.9, 4.45, 8.2, 0.6, ["No rule is neutral, so the choices behind it should be written down."], size=19, font=TITLE_FONT, align=PP_ALIGN.CENTER)
 
 # 13 takeaways
 s = new_slide('Takeaways', """
 Three things to remember.
 One: "preserve communities" hides choices: which communities count, and how much each one counts. Both move seats, and when someone actively optimizes a score, even the choice of score matters.
 Two: these choices matter most in close races, which are the ones that decide control.
-Three: you can't make the choice neutral, but you can make it public. Commissions should say which communities and weights they used, and show the results under alternatives. That's why we like TCP: its weights are a number you have to write down, and it means something in plain English.
+Three: since no choice is neutral, it should at least be made in public. Commissions should say which communities and weights they used, and show the results under alternatives. That's why we like TCP: its weights are a number you have to write down, and it means something in plain English.
 Our next step is to set those weights from the thousands of public comments Colorado already collected.
-And we want to repeat this for the state legislature. A congressional district has 720,000 people, so most small communities stay whole no matter what. A state House district has about 89,000, so that's where neighborhood-sized communities actually get split, and where these choices bite hardest.
+And we want to repeat this for the state legislature. A congressional district has 720,000 people, so most small communities stay whole no matter what. A state House district has about 89,000, so that's where neighborhood-sized communities actually get split, and where these choices matter most.
 """)
 text(s, 0.6, 1.35, 8.8, 2.5, [
     [('"Preserve communities" hides choices: ', False), ('which communities count', True), (' and ', False), ('how much each counts.', True), (' Both move seats.', False)],
@@ -314,7 +314,7 @@ text(s, 0.6, 3.62, 8.8, 1.45, [
 
 # 14 thank you
 s = new_slide(notes="""
-Preserving communities isn't neutral. The real question is whose community counts, and that should be decided in public. Thank you, happy to take questions.
+Preserving communities isn't neutral. The question is whose community counts, and that should be decided in public. Thank you, happy to take questions.
 """)
 curve(s, 0, 1.55, 2.6, 0.0); curve(s, 7.4, 5.62, 10, 4.3)
 text(s, 0.8, 1.7, 8.4, 1.0, ['Thank you'], size=48, font=TITLE_FONT, align=PP_ALIGN.CENTER, anchor=MSO_ANCHOR.MIDDLE)

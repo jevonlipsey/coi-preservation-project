@@ -46,7 +46,7 @@ What finally stopped it was a North Carolina state court, using the state's own 
 
 So federal courts are out. The rules states write for themselves, like "keep communities together," are what's left.
 
-And with computers, you don't need strange shapes anymore. You can generate millions of normal-looking, legal maps and pick the one you like, with a good-sounding reason. "We kept communities together" is one of the best-sounding reasons there is.
+And with computers, you don't need strange shapes anymore. You can generate millions of normal-looking, legal maps and pick the one you like, with a good-sounding reason. "We kept communities together" is a reason almost everyone agrees with.
 
 - If asked which case: the federal case was Common Cause v. Rucho (the League of Women Voters case was heard with it); the state case was Harper v. Lewis (2019).
 
@@ -68,7 +68,7 @@ It answers one plain question: pick two people from the same community at random
 
 Kept whole, that's 100 percent. Split down the middle, it's 50 percent. A small 90/10 trim, which equal population forces all the time, still scores 0.82.
 
-Compare that with just counting splits: both of these count as "one split." TCP can tell a nibble from a cut, and you can explain it to anyone.
+Compare that with just counting splits: both of these count as "one split." TCP can tell a small trim from a real split, and it's easy to explain.
 
 - If asked whether TCP is new: it's the same formula as the Simpson index (1949) and the Herfindahl–Hirschman index used in antitrust review. What's new is using it for communities and testing it on real maps.
 
@@ -80,15 +80,15 @@ Here's the catch. Two maps of the same toy state: one big community of 600,000 p
 
 Plan A keeps the big one whole and cuts the three small ones in half. Plan B does the opposite.
 
-Which plan preserves communities better? If every person counts the same, Plan A: most people stay together. If every community counts the same, Plan B: three of the four communities stay whole. A simple split count also picks Plan B.
+Which plan preserves communities better? Weight communities by population, and Plan A wins, because most people stay together. Weight every community equally, and Plan B wins, because three of the four communities stay whole. A simple split count also picks Plan B.
 
 So "preserve communities" isn't one rule. Someone has to decide which communities count, and how much each one counts. We call that the weights.
 
-Every preservation score makes this choice. Most hide it: a split count quietly counts every community the same. TCP makes the weights a number you have to write down.
+Every preservation score has to make this choice. A split count, for example, gives every community the same weight. With TCP, the weights are a number you write down.
 
 ## 7. We tested five real lists of communities
 
-We didn't make these up. In 2021 Colorado collected community maps from the public and from state agencies on its redistricting portal. We sorted them into five lists, each from one kind of source:
+These all come from Colorado's own process. In 2021 Colorado collected community maps from the public and from state agencies on its redistricting portal. We sorted them into five lists, each from one kind of source:
 
 maps drawn by residents, library and park districts, disadvantaged communities and tribal lands, economic regions like oil and gas fields and ski areas, and everything combined.
 
@@ -136,7 +136,7 @@ Keep the communities residents drew together, and Democrats gain about four-tent
 
 What that means in practice: across all legal maps, 4–4 versus 5–3 is close to a coin flip, 41 versus 48 percent. Pick the resident list, and Democrats win five or more seats in 90 percent of maps. Pick the economic list, and it's 4–4 in 75 percent.
 
-Same rules, same pile of legal maps, no weird shapes. Just a different answer to "which communities?"
+The rules and the pile of legal maps are the same, and none of these maps has a strange shape. Only the list of communities changed.
 
 And look at the second bar: the same resident communities, but counting each community equally instead of by population. The effect drops by two-thirds. How much each community counts matters too.
 
@@ -180,7 +180,7 @@ Split it, and about a third of El Paso has to go into a neighboring district. It
 
 So the Springs aren't in the swing district. They're the first domino. Keeping them whole packs Republicans; splitting them cracks them.
 
-Meanwhile Denver sent more than half of the community maps residents drew, but Denver is so Democratic that no line inside it changes a winner. It's not who speaks up the most; it's where a community sits.
+Meanwhile Denver sent more than half of the community maps residents drew, but Denver is so Democratic that no line inside it changes a winner. What matters is where a community sits, more than how many people spoke up for it.
 
 - If asked why the Springs and not other communities: it's exactly district-sized, so whole versus split is a clean switch; it's big and Republican, so a split moves a lot of Republican voters; most other communities are small, so splitting one moves only a few thousand people.
 
@@ -188,7 +188,7 @@ Meanwhile Denver sent more than half of the community maps residents drew, but D
 
 ## 13. There is no neutral choice
 
-So can we just pick the neutral option? We looked, and there isn't one.
+So is there a neutral option? We looked, and we couldn't find one.
 
 Count communities by population, and a few big ones steer the map. In Colorado the biggest communities are suburbs: around Colorado Springs, in Douglas County, in Weld County. Keeping them whole packs Republican-leaning voters together, which helps Democrats.
 
@@ -200,9 +200,9 @@ Even Colorado's county rule moves the expected delegation by about half a seat o
 
 And keeping a huge community whole packs its voters. The oil and gas region in our data holds 4.4 million people, six districts' worth. No map can keep it whole, so we drop any community bigger than one district.
 
-The honest goal isn't a neutral rule. It's a stated one.
+So the goal isn't a perfectly neutral rule, because there isn't one. It's a rule whose choices are written down.
 
-- If asked "so is it biased?": every rule moves seats compared with ignoring it, even the county rule. The problem isn't bias, it's that the choice is hidden.
+- If asked "so is it biased?": every rule moves seats compared with ignoring it, even the county rule. Our concern is that this choice usually isn't stated.
 
 - If asked whether TCP is more neutral than split count: no; nothing is neutral. TCP's advantage is that it states its weights and means something in plain English.
 
@@ -214,13 +214,13 @@ One: "preserve communities" hides choices: which communities count, and how much
 
 Two: these choices matter most in close races, which are the ones that decide control.
 
-Three: you can't make the choice neutral, but you can make it public. Commissions should say which communities and weights they used, and show the results under alternatives. That's why we like TCP: its weights are a number you have to write down, and it means something in plain English.
+Three: since no choice is neutral, it should at least be made in public. Commissions should say which communities and weights they used, and show the results under alternatives. That's why we like TCP: its weights are a number you have to write down, and it means something in plain English.
 
 Remember North Carolina: federal courts are out, so state rules like this one are the guardrail. They should be written in public.
 
 Our next step is to set those weights from the thousands of public comments Colorado already collected.
 
-And we want to repeat this for the state legislature. A congressional district has about 720,000 people, so most small communities stay whole no matter what. A state House district has about 89,000, so that's where neighborhood-sized communities actually get split, and where these choices bite hardest.
+And we want to repeat this for the state legislature. A congressional district has about 720,000 people, so most small communities stay whole no matter what. A state House district has about 89,000, so that's where neighborhood-sized communities actually get split, and where these choices matter most.
 
 ## 14b. The takeaway (statement slide, added in Google Slides)
 
@@ -232,7 +232,7 @@ Those choices should be made on purpose and in public, before they quietly tip t
 
 ## 15. Thank you
 
-Preserving communities isn't neutral. The real question is whose community counts, and that should be decided in public.
+Preserving communities isn't neutral. The question is whose community counts, and that should be decided in public.
 
 Thank you. Happy to take questions.
 
