@@ -220,6 +220,14 @@ Our next step is to set those weights from the thousands of public comments Colo
 
 And we want to repeat this for the state legislature. A congressional district has about 720,000 people, so most small communities stay whole no matter what. A state House district has about 89,000, so that's where neighborhood-sized communities actually get split, and where these choices bite hardest.
 
+## 14b. The takeaway (statement slide, added in Google Slides)
+
+Pause here and say it slowly. This is the line people should leave with.
+
+People want to be represented accurately. "Keep communities together" sounds like it delivers that, but it hides levers that can swing seats: which communities count, and how much each one counts.
+
+Those choices should be made on purpose and in public, before they quietly tip the scales.
+
 ## 15. Thank you
 
 Preserving communities isn't neutral. The real question is whose community counts, and that should be decided in public.
