@@ -206,7 +206,7 @@ So "preserve communities" isn't one rule. Someone has to decide which communitie
 """)
 
 # 6 collections
-fig_slide('We tested five real lists of communities', 'slide0_collections',
+fig_slide('Picking the communities is itself a weighting', 'slide0_collections',
           "All five come from Colorado's 2021 redistricting public portal. Each list comes from one kind of source; the last combines them. "
           'Darker areas are overlapping communities.', """
 These all come from Colorado's own process. In 2021 Colorado collected community maps from the public and from state agencies. We sorted them into five lists, each from one kind of source:

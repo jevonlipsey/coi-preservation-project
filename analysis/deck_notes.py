@@ -71,13 +71,15 @@ Which plan preserves communities better? Weight communities by population, and P
 So "preserve communities" isn't one rule. Someone has to decide which communities count, and how much each one counts. We call that the weights.
 
 Every preservation score has to make this choice. A split count, for example, gives every community the same weight. With TCP, the weights are a number you write down.
+
+And that's with the list of communities already decided. There's a bigger choice that comes first: which communities are on the list at all.
 """,
 7: """
-These all come from Colorado's own process. In 2021 Colorado collected community maps from the public and from state agencies on its redistricting portal. We sorted them into five lists, each from one kind of source:
+Slide 6 assumed we already knew which communities to protect. In real life, someone has to pick them first. These lists all come from Colorado's own process: in 2021 the state collected community maps from the public and from state agencies on its redistricting portal. We sorted them into five lists, each from one kind of source:
 
 maps drawn by residents, library and park districts, disadvantaged communities and tribal lands, economic regions like oil and gas fields and ski areas, and everything combined.
 
-Each is a reasonable answer to "which communities should we keep together?" Our question is whether the answer you pick changes who wins.
+Each is a reasonable answer to "which communities should we keep together?" And picking a list is a weighting too: a community on the list counts, and a community left off counts for zero. So the question is: does the list you pick change who wins?
 
 If asked why five lists and not the summer's eight: four of the eight were near-duplicates, so we rebuilt them so each list comes from one kind of source.
 
