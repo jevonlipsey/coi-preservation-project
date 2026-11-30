@@ -90,6 +90,8 @@ No one is drawing a gerrymander here. We're just choosing, from a pile of legal 
 
 [Play the video: you can watch the program draw map after map. The line at the bottom is the running average of Democratic seats, and the two lists pull it apart.]
 
+**If you want to name the method (about 20 seconds, while the video plays):** "There are far too many legal maps to list, so we sample them. The program starts from a legal map, makes a small random change (merge two neighboring districts and split them a new way), and repeats. That's a Markov chain. Each map is only a small change from the last, so you need a lot of steps to get a lot of genuinely different maps; that's why we run 750,000. Run it long enough, and the share of maps with, say, five Democratic seats stops changing. That share is our estimate of the odds. That's the Monte Carlo part: estimating odds by random sampling, like rolling dice many times."
+
 ## 9. Which communities count shifts the delegation
 
 This is the main result. Each bar compares the best-preserving maps for one list with all legal maps.
@@ -198,6 +200,8 @@ If asked about the oil and gas community: it's one polygon with 4.4 million peop
 - **"Why does the video's line jump around at first and then flatten?"** It's a running average. Early on it averages only a few maps, so each new map moves it a lot; after hundreds of thousands, one more barely moves it. Each step also changes only two districts, so the seat count changes on only about 3% of steps. We throw away the first 10,000 steps as warm-up.
 - **"Why does resident start high and economic low?"** Each chain starts from its own random map: the resident chain's first map happened to have 6 Democratic seats, the economic chain's had 5. That's the starting point, not the result. What matters is where the lines settle (4.95 vs 4.48, with typical maps at 4.69), and a second run of each from a different start lands within 0.03 seats of the same place.
 - **"The video says 4.95, but your result says +0.24?"** The video is one run; the results average two runs per collection (4.93 for resident).
+- **"How do you know 750,000 steps is enough?"** The running averages flatten out, and separate runs from different starting maps agree within 0.03 seats. Keeping every 10th map instead of every 100th changed results by at most 0.015 seats.
+- **"Does it pick every legal map equally?"** Not exactly; this method (ReCom) favors compact maps, which is standard in the field. It's the same yardstick for every community list, so the comparisons are fair.
 - **"Did the commission cheat?"** No. The real map keeps resident communities together better than about 80% of random legal maps, which is what its mandate asks. We're not saying anyone gamed it; we're showing how much room the rule leaves.
 - **"Why did keeping the Springs together help Democrats? It's Republican."** Packing. Keeping it whole puts most of its Republican voters in one district, so they can't tip the swing district next door.
 - **"What's the oil-and-gas 'community'?"** One polygon covering 4.4 million people, six districts' worth. No map can keep it whole, so we drop any community bigger than one district. That rule removes only this one. *(Backup slide: communities too big to keep whole.)*
