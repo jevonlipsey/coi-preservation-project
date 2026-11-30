@@ -96,9 +96,11 @@ maps drawn by residents, library and park districts, disadvantaged communities a
 
 Each is a reasonable answer to "which communities should we keep together?" And picking a list is a weighting too: a community on the list counts, and a community left off counts for zero. So the question is: does the list you pick change who wins?
 
+Keep an eye on two of these maps: the green one, communities residents drew themselves, and the purple one, economic regions like oil and gas fields and ski areas. Those are the two we'll compare for the rest of the talk.
+
 - If asked why five lists and not the summer's eight: four of the eight were near-duplicates, so we rebuilt them so each list comes from one kind of source.
 
-- If asked about the big purple area: that's one oil and gas polygon, the Denver Basin, with 4.4 million people. More in the backup slides.
+- If asked whether the economic result is just the giant oil and gas polygon (the Denver Basin, 4.4 million people, about 90 percent of that list's population): it's part of the story, not all of it. Dropping every community bigger than one district removes only that polygon. The economic effect halves, from −0.42 to −0.20 seats, but still leans Republican, and the gap with the resident list is still about 0.6 seats. (Backup: communities too big to keep whole.)
 
 ## 8. We compared 1.18 million legal maps
 
