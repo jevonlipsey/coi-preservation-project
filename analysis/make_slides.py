@@ -367,32 +367,37 @@ def springs_side_by_side():
     v = gpd.read_file('data/inputs/census_vtds/co.shp')
     nodes = json.load(open('data/inputs/coi-graphs/co_cog_src_resident.json'))['nodes']
     assert len(v) == len(nodes)
-    plans = np.load('data/derived/springs_example_plans.npy'); meta = pd.read_csv('data/derived/springs_example_plans.csv')
+    plans = np.load('data/derived/springs_example_plans.npy')
     d = np.array([nd['PRE20D'] for nd in nodes], float); r = np.array([nd['PRE20R'] for nd in nodes], float)
     counties = gpd.read_parquet('data/derived/co_counties.parquet').to_crs(v.crs)
     elpaso = counties[counties.COUNTYFP20 == '041']
-    res = gpd.read_file('data/inputs/coi-maps/src_resident.geojson').to_crs(v.crs)
-    infl = pd.read_csv('data/derived/clean/community_influence.csv')
-    ids = set(infl[(infl.collection == 'src_resident') & (infl.main_county.astype(str).str.zfill(3) == '041')].coi_id)
-    res = res[res.entry_ID.isin(ids)]
     norm = TwoSlopeNorm(vmin=0.3, vcenter=0.5, vmax=0.7)
+    halo = [pe_.withStroke(linewidth=3.5, foreground='white')]
     fig, axes = plt.subplots(1, 2, figsize=(13.33, 7.5))
-    fig.subplots_adjust(left=0.01, right=0.99, top=0.76, bottom=0.17, wspace=0.04)
-    title(fig, 'Two legal maps: Colorado Springs communities kept whole vs. split',
-          'Districts shaded by 2020 presidential vote; El Paso County outlined; its resident-submitted communities in green')
-    labs = [('Springs communities kept whole', 'El Paso County in one district'), ('Springs communities split', 'El Paso County across three districts')]
-    for ax, plan, (l1, l2), (_, row) in zip(axes, plans, labs, meta.iterrows()):
+    fig.subplots_adjust(left=0.01, right=0.99, top=0.74, bottom=0.2, wspace=0.04)
+    title(fig, 'Two legal maps of Colorado\'s 8 districts', 'Each district labeled with its Democratic share of the 2020 presidential vote')
+    labs = ['Colorado Springs kept together', 'Colorado Springs split up']
+    subs = ['El Paso County (dashed) sits inside one district', 'El Paso County (dashed) is divided among three districts']
+    for ax, plan, l1, l2 in zip(axes, plans, labs, subs):
         g = v[['geometry']].copy(); g['dist'] = plan
         dd, rr = np.bincount(plan, d, 8), np.bincount(plan, r, 8); share = dd / (dd + rr)
         dis = g.dissolve('dist').reset_index(); dis['share'] = share[dis.dist]
-        dis.plot(ax=ax, column='share', cmap='RdBu', norm=norm, edgecolor='white', linewidth=1.2)
-        res.plot(ax=ax, facecolor='none', edgecolor='#00b894', linewidth=0.8)
-        elpaso.boundary.plot(ax=ax, color=INK, linewidth=2)
-        ax.set_axis_off(); ax.set_aspect('equal'); ax.set_title(l1, fontsize=19, color=INK, pad=4)
-        sw = np.sort(share)[3]
-        ax.text(0.5, -0.03, f'{l2}\nswing district {100 * sw:.1f}% Democratic  ·  {int((share > 0.5).sum())} of 8 seats Democratic',
+        dis.plot(ax=ax, column='share', cmap='RdBu', norm=norm, edgecolor='white', linewidth=1.5)
+        swing = np.argsort(share)[3]
+        dis[dis.dist == swing].boundary.plot(ax=ax, color=INK, linewidth=3.2)
+        elpaso.boundary.plot(ax=ax, color=INK, linewidth=2, linestyle='--')
+        for _, row in dis.iterrows():
+            if row.geometry.area < 4e9:   # Denver-area districts are too small to label legibly
+                continue
+            pt = row.geometry.representative_point()
+            ax.text(pt.x, pt.y, f'{100 * row.share:.0f}%', ha='center', va='center', fontsize=15, color=INK, path_effects=halo)
+        c = elpaso.geometry.iloc[0].centroid
+        ax.annotate('El Paso\nCounty', (c.x, c.y), xytext=(c.x + 160000, c.y - 120000), fontsize=13, color=INK, ha='center',
+                    arrowprops=dict(arrowstyle='-', color=INK, lw=1.2), path_effects=halo)
+        ax.set_axis_off(); ax.set_aspect('equal'); ax.set_title(l1, fontsize=20, color=INK, pad=4)
+        ax.text(0.5, -0.02, f'{l2}\nSwing district (thick outline): {100 * share[swing]:.1f}% Democratic\n{int((share > 0.5).sum())} of 8 districts lean Democratic',
                 transform=ax.transAxes, ha='center', va='top', fontsize=15, color=INK)
-    fig.text(0.5, 0.03, 'Keeping the Springs together keeps Republican El Paso in one district. Splitting it sends those voters into a neighboring district and tips it.',
+    fig.text(0.5, 0.025, 'Left: Republican-leaning El Paso is concentrated in one district. Right: it is spread across three, the rest of the map shifts, and one fewer district leans Democratic.',
              ha='center', fontsize=13.5, color=INK2)
     save(fig, 'slide_springs_maps')
 

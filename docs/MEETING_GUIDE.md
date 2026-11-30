@@ -133,7 +133,7 @@
   - Blue means "keeping it whole helps Democrats statewide." It does **not** mean the community votes Democratic.
 - **Colorado Springs (El Paso County) is the pivot:** about +0.2 seats on average, up to +0.39.
 - **Denver has the most submissions (161 of 290) but almost no effect,** because it's so Democratic that no line inside it flips a seat.
-- **The mechanism is packing (Slide `slide_springs_maps.png`).** Maps that keep the Springs communities whole keep Republican El Paso in one district (about 44% D). The swing district then sits at 51.3% D, giving 4.83 seats on average. Maps that split them spread El Paso over about two districts, and the swing district drops to 50.0% (4.47 seats).
+- **The mechanism is packing (Slide `slide_springs_maps.png`; in the example the swing district isn't one El Paso is split into, so say "the map rearranges", not "El Paso tips the swing district").** Maps that keep the Springs communities whole keep Republican El Paso in one district (about 44% D). The swing district then sits at 51.3% D, giving 4.83 seats on average. Maps that split them spread El Paso over about two districts, and the swing district drops to 50.0% (4.47 seats).
   - Same mechanism as the Denver Basin, from the other side: preserving a big community packs its voters.
 - **Location, not demographics.** The swing communities are mixed (43–60% D, about 15% Hispanic). A community's leverage comes from sitting where a district line has to fall.
 - **Testimony caution:** most submissions came from where they matter least for seats. Weighting by testimony volume alone would mostly reward Denver.
