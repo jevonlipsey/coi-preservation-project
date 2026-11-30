@@ -16,6 +16,8 @@ Good districts follow a few rules: equal population, connected, compact, fair to
 
 This is Colorado's map. Since 2021 it has been drawn by an independent commission: four Democrats, four Republicans and four unaffiliated members, so no party draws its own lines.
 
+Same lines, very different results: 5–3 Democratic in 2022, 4–4 in 2024, and 7–1 in the 2026 wave. Before this, under the old court-drawn 7-district map, it was 4–3.
+
 That should make it fair. But even an independent commission has to make choices, and that's what we studied.
 
 If asked why Colorado: it has an independent commission, communities of interest are its top priority after the federal rules, and there is no official list of which communities count.
@@ -132,7 +134,7 @@ This is Colorado's real map, the same lines in 2022 and 2024. Democrats won abou
 
 But the 8th District is drawn so close to 50/50 that it flipped by less than a point each time: a Democrat by 0.7, then a Republican by 0.8. The delegation went from 5–3 to 4–4.
 
-The lines didn't change; voters shifted a little. When a district sits that close to the line, small things decide it. In 2026, a wave year, the Democrat won it by 15.
+The lines didn't change; voters shifted a little. When a district sits that close to the line, small things decide it. In the 2026 wave, the Democrat won it by about 15, and the delegation went 7–1.
 
 If asked how a district that voted 52 percent for Biden elected a Republican: House races aren't presidential races. Candidates, turnout and ticket-splitting all differ, and 2024 was a better year for Republicans.
 """,
