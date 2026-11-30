@@ -198,7 +198,7 @@ text(s, 0.9, 1.35 + ph + 0.12, 8.2, 0.9, ['TCP is the chance that two members of
 # 5 weights
 fig_slide('Which plan wins depends on how communities count', 'slide_toy_weights',
           'One large community (600,000 people) and three small ones (50,000 each). Weight communities by population and Plan A wins; '
-          'count every community equally and Plan B wins. Every preservation score makes this choice; most never state it.', """
+          'count every community equally and Plan B wins. Every preservation score builds in one of these choices.', """
 Here's the catch. Two maps of the same toy state: one big community and three small ones.
 Plan A keeps the big one whole and cuts the three small ones. Plan B does the opposite.
 Which map preserves communities better? If each person counts the same, Plan A. If each community counts the same, Plan B. The split count also picks Plan B.
