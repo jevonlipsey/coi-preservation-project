@@ -30,9 +30,11 @@ That should make it fair. But even an independent commission has to make choices
 
 This is what most people picture when they hear "gerrymandering": a strange shape drawn to win. Pennsylvania's courts struck this one down.
 
-Now look at North Carolina's 2016 map. The districts look ordinary. But the legislators said openly that they drew it, using past election results, to elect 10 Republicans and 3 Democrats. In 2016 it did exactly that.
+Now look at North Carolina. The districts look ordinary. But the legislators said openly that they drew this map, using past election results, to elect 10 Republicans and 3 Democrats. In 2018 Republicans won about half the votes and 10 of the 13 seats.
 
-In 2019 the Supreme Court ruled that federal courts can't stop partisan gerrymandering. So the rules states write for themselves, like "keep communities together," are what's left.
+Federal courts tried to strike it down, but in 2019 the U.S. Supreme Court said federal courts can't decide partisan gerrymandering cases. What stopped it was a North Carolina state court, using the state's own constitution. The redrawn map elected 8 Republicans and 5 Democrats in 2020.
+
+So the rules states write for themselves, like "keep communities together," are what's left.
 
 And with computers, you don't need strange shapes. You can generate millions of normal-looking, legal maps and pick the one you like, with a good-sounding reason. "We kept communities together" is one of the best-sounding reasons there is.
 
@@ -124,11 +126,11 @@ So the choice of communities moves this district by one to two points, which is 
 
 Which communities drive this? We checked every community: do maps that keep it whole win different seats than maps that split it? The biggest effect by far is Colorado Springs.
 
-Here's why. El Paso County, which is Colorado Springs, has almost exactly one district's worth of people.
+Here's why. Every district needs the same number of people, and most Coloradans live in one long strip from Pueblo up to Fort Collins. El Paso County, which is Colorado Springs, has almost exactly one district's worth of people.
 
-Keep it whole, and it fills one district by itself. Its Republican voters are all in that one district, and the swing district forms farther north, often reaching into the Douglas County suburbs. It ends up at 51 percent Democratic, and Democrats win five or more seats in 69 percent of maps.
+Keep it whole, and it fills one district by itself: a safe Republican seat, with all of the Springs' Republican voters inside it. The other districts get built from what's left, and the toss-up district ends up 51 percent Democratic. Democrats win five or more seats in 69 percent of these maps.
 
-Split it, and the leftover piece has to join a neighboring district. That shifts the lines all the way up the Front Range, and the swing district moves north into Weld and Larimer, at 50 percent. Democrats win five or more in only 40 percent of maps.
+Split it, and about a third of El Paso has to go into a neighboring district. That district now has too many people, so it gives some away to the next one, and so on up the Front Range, like dominoes. When it settles, the toss-up district is a different mix, usually up north in Weld and Larimer, and a point more Republican. Democrats win five or more seats in only 40 percent of these maps.
 
 So the Springs aren't in the swing district. They're the first domino.
 
@@ -190,7 +192,7 @@ If asked about the oil and gas community: it's one polygon with 4.4 million peop
 
 - **"So is it biased?"** Every rule moves seats compared with ignoring it, even the county rule. The issue isn't bias, it's that the choice is hidden.
 - **"Is TCP more neutral than split count?"** No. Nothing is neutral. TCP's advantage is that it states its weights and means something in plain English.
-- **"If CO-8 is north of Denver, how can Colorado Springs matter?"** El Paso County has almost exactly one district's worth of people. Keep it whole and it fills one district; split it, and the leftover piece joins a neighbor, which shifts the lines all the way up the Front Range and moves the swing district north. The Springs are the first domino, not the swing district. *(Slide 12.)*
+- **"If CO-8 is north of Denver, how can Colorado Springs matter?"** El Paso County has almost exactly one district's worth of people. Keep it whole and it fills one safe Republican district. Split it, and about a third of it spills into a neighbor, which shifts the lines all the way up the Front Range, and the toss-up district comes out a point more Republican. The Springs are the first domino, not the swing district. Why the Springs and not others: it's exactly district-sized, so whole vs split is a clean switch; it's big and Republican, so a split moves a lot of Republican voters; Denver is big too, but so Democratic that every district it touches stays safe. *(Slide 12.)*
 - **"Why do population weights help Democrats and equal weights lean Republican?"** Our explanation: the biggest communities are suburbs (Colorado Springs, Douglas County, Weld County). Population weights reward keeping those whole, which packs Republican-leaning voters. Equal weights give hundreds of small, mostly Democratic neighborhoods (half of the small resident communities are in Denver) as much say, and keeping those whole packs Democrats. It fits a known pattern: Democrats are concentrated in cities, so rules that keep small local areas together tend to pack them (Chen and Rodden, 2013). We see it in the data, but it's an explanation, not a proof.
 - **"Is resident vs economic true for every metric?"** When choosing from random maps, yes: resident communities favor Democrats more under every score we tried, by 0.28 to 0.83 seats. When steering toward split count, the gap disappears. *(Backup: every metric.)*
 - **"Did the commission cheat?"** No. The real map keeps resident communities together better than about 80% of random legal maps, which is what its mandate asks. We're not saying anyone gamed it; we're showing how much room the rule leaves.

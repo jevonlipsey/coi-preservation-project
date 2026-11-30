@@ -150,8 +150,9 @@ text(s, 5.4, 1.35 + ph + 0.08, 4.0, 0.8, ["Colorado's congressional map, drawn i
 # 3 then vs now
 s = new_slide('Gerrymanders no longer need strange shapes', """
 This is what most people picture when they hear "gerrymandering": a strange shape drawn to win. Pennsylvania's courts struck this one down.
-Now look at North Carolina's 2016 map. The districts look ordinary. But the legislators said openly that they drew it, using past election results, to elect 10 Republicans and 3 Democrats. In 2016 it did exactly that.
-In 2019 the Supreme Court ruled that federal courts can't stop partisan gerrymandering. So the rules states write for themselves, like "keep communities together," are what's left.
+Now look at North Carolina. The districts look ordinary. But the legislators said openly that they drew this map, using past election results, to elect 10 Republicans and 3 Democrats. In 2018 Republicans won about half the votes and 10 of the 13 seats.
+Federal courts tried to strike it down, but in 2019 the U.S. Supreme Court said federal courts can't decide partisan gerrymandering cases. What stopped it was a North Carolina state court, using the state's own constitution. The redrawn map elected 8 Republicans and 5 Democrats in 2020.
+So the rules states write for themselves, like "keep communities together," are what's left.
 And with computers, you don't need strange shapes. You can generate millions of normal-looking, legal maps and pick the one you like, with a good-sounding reason. "We kept communities together" is one of the best-sounding reasons there is.
 """)
 _, ph = picture(s, f'{OLD}/pa_map.png', 0.6, 1.35, 4.2, 2.75)
@@ -163,8 +164,8 @@ ph_box.text_frame.text = 'Insert: North Carolina 2016 congressional map\n(Wikipe
 for p_ in ph_box.text_frame.paragraphs:
     p_.alignment = PP_ALIGN.CENTER
     for r_ in p_.runs: r_.font.size = Pt(11); r_.font.name = BODY_FONT; r_.font.color.rgb = INK2
-text(s, 5.2, 1.35 + ph + 0.08, 4.2, 0.9, ['North Carolina (2016): ordinary-looking districts, drawn with past election results to elect 10 Republicans of 13. '
-     'It did. In 2019 the U.S. Supreme Court ruled federal courts cannot stop partisan gerrymanders.'], size=11, color=INK2, align=PP_ALIGN.CENTER)
+text(s, 5.2, 1.35 + ph + 0.08, 4.2, 0.9, ['North Carolina (2016 map): ordinary-looking districts, drawn to elect 10 Republicans of 13. Federal courts could not stop it; '
+     'a state court did in 2019, and the redrawn map elected 8 Republicans and 5 Democrats.'], size=11, color=INK2, align=PP_ALIGN.CENTER)
 
 # 3 communities of interest
 s = new_slide('Colorado must preserve communities of interest', """
@@ -267,9 +268,9 @@ fig_slide('Colorado Springs, not Denver, swings seats', 'slide_springs_where',
           'Darker areas are more often part of the swing district (the 4th most Republican of 8) across neutral legal maps. '
           'Denver sent 55% of the resident-drawn maps, but it is so Democratic that no line inside it changes a winner.', """
 Which communities drive this? We checked every community: do maps that keep it whole win different seats than maps that split it? The biggest effect by far is Colorado Springs.
-Here's why. El Paso County, which is Colorado Springs, has almost exactly one district's worth of people.
-Keep it whole, and it fills one district by itself. Its Republican voters are all in that one district, and the swing district forms farther north, often reaching into the Douglas County suburbs. It ends up at 51 percent Democratic, and Democrats win five or more seats in 69 percent of maps.
-Split it, and the leftover piece has to join a neighboring district. That shifts the lines all the way up the Front Range, and the swing district moves north into Weld and Larimer, at 50 percent. Democrats win five or more in only 40 percent of maps.
+Here's why. Every district needs the same number of people, and most Coloradans live in one long strip from Pueblo up to Fort Collins. El Paso County, which is Colorado Springs, has almost exactly one district's worth of people.
+Keep it whole, and it fills one district by itself: a safe Republican seat, with all of the Springs' Republican voters inside it. The other districts get built from what's left, and the toss-up district ends up 51 percent Democratic. Democrats win five or more seats in 69 percent of these maps.
+Split it, and about a third of El Paso has to go into a neighboring district. That district now has too many people, so it gives some away to the next one, and so on up the Front Range, like dominoes. When it settles, the toss-up district is a different mix, usually up north in Weld and Larimer, and a point more Republican. Democrats win five or more seats in only 40 percent of these maps.
 So the Springs aren't in the swing district. They're the first domino.
 Meanwhile Denver sent more than half of the community maps residents drew, but Denver is so Democratic that no line inside it changes a winner. It's not who speaks up the most; it's where a community sits.
 """)
