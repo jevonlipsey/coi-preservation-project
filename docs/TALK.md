@@ -74,7 +74,7 @@
 ## 8. So what
 **"You can't make this choice neutral, but you can make it public."**
 
-- Commissions should say which communities they used and how much each counted, and show the result under other choices.
+- Commissions should say which communities they used, how much each counted, and which score they used, and show the result under other choices.
 - TCP helps because its weights are a number you have to write down. "A 90% chance two neighbors share a representative" is something anyone can check.
 - **Next step:** set the weights from the thousands of public comments Colorado already collected, and test them the same way.
 
@@ -90,5 +90,6 @@
 - **"Why did keeping the Springs together help Democrats? It's Republican."** Packing. Keeping it whole puts most of its Republican voters in one district, so they can't tip the swing district next door.
 - **"What's the oil-and-gas 'community'?"** One polygon covering 4.4 million people, six districts' worth. No map can keep it whole, so we drop any community bigger than one district. That rule removes only this one.
 - **"Does the formula matter?"** When you only pick from random maps, hardly at all once the weights are fixed. When someone actively optimizes, it matters about as much as the weights: with equal weights for both, TCP gives +0.10 seats and split count −0.06 for resident submissions.
+  *Backup slide if asked: `slide3_formula.png`.*
 - **"Only Colorado? Only 2020?"** Colorado congressional maps; the effect is biggest under the 2020 presidential vote, the closest race in our data. Other states are future work.
 - **Don't know?** "Good question. I'd want to check the data before answering."
