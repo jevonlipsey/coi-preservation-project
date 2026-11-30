@@ -264,8 +264,8 @@ So the choice of communities moves this district by one to two points, which is 
 """)
 
 # 11 Springs
-fig_slide('Colorado Springs, not Denver, swings seats', 'slide_springs_where',
-          'Darker areas are more often part of the swing district (the 4th most Republican of 8) across neutral legal maps. '
+fig_slide('Colorado Springs, not Denver, swings seats', 'slide_springs_examples',
+          'Two real legal maps from our sample. '
           'Denver sent 55% of the resident-drawn maps, but it is so Democratic that no line inside it changes a winner.', """
 Which communities drive this? We checked every community: do maps that keep it whole win different seats than maps that split it? The biggest effect by far is Colorado Springs.
 Here's why. Every district needs the same number of people, and most Coloradans live in one long strip from Pueblo up to Fort Collins. El Paso County, which is Colorado Springs, has almost exactly one district's worth of people.

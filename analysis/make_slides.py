@@ -501,7 +501,63 @@ def springs_where():
     save(fig, 'slide_springs_where')
 
 
-SLIDES = {'springs_where': springs_where, 'co8': co8_real, 'springs_simple': springs_simple, 'springs': springs_side_by_side, 'influence': community_influence_map, 'toy_metrics': toy_metrics, 'toy_weights': toy_weights, 'collections': collection_maps, 'swing': swing_district, 'importance': importance, 'formula': formula, 'close': close_elections}
+# two real example maps: Springs whole vs split, one color per district, toss-up district outlined
+def springs_examples():
+    import geopandas as gpd
+    import matplotlib.patheffects as pe_
+    v = gpd.read_file('data/inputs/census_vtds/co.shp')
+    nodes = json.load(open('data/inputs/coi-graphs/co_cog_src_resident.json'))['nodes']
+    d = np.array([n['PRE20D'] for n in nodes], float); r = np.array([n['PRE20R'] for n in nodes], float)
+    plans = np.load('data/derived/springs_example_plans.npy')
+    counties = gpd.read_parquet('data/derived/co_counties.parquet').to_crs(v.crs)
+    front = counties[counties.COUNTYFP20.isin(['069', '123', '013', '014', '001', '031', '059', '005', '035', '041', '101', '039', '119'])]
+    x0, y0, x1, y1 = front.total_bounds
+    elpaso = counties[counties.COUNTYFP20 == '041']
+    halo = [pe_.withStroke(linewidth=3.5, foreground='white')]
+    pop = np.array([n['TOTPOP'] for n in nodes], float); ep = np.array([n['COUNTYFP20'] == '041' for n in nodes])
+    REDS = ['#d9655b', '#e8988f', '#f2c4be']; GOLD = '#f2c14e'; GRAY = '#e6e2dc'
+    fig, axes = plt.subplots(1, 2, figsize=(13.33, 7.5))
+    fig.subplots_adjust(left=0.01, right=0.99, top=0.74, bottom=0.2, wspace=0.02)
+    title(fig, 'Two legal maps of Colorado', 'Red: districts containing Colorado Springs.  Gold: the toss-up district (4th most Republican of 8).  2020 presidential vote.')
+    heads = ['Map A: Colorado Springs kept whole', 'Map B: Colorado Springs split']
+    for ax, plan, head in zip(axes, plans, heads):
+        dd, rr = np.bincount(plan, d, 8), np.bincount(plan, r, 8); sh = dd / (dd + rr); sw = np.argsort(sh)[3]
+        g = v[['geometry']].copy(); g['dist'] = plan
+        dis = g.dissolve('dist').reset_index()
+        eps = np.bincount(plan[ep], pop[ep], 8) / pop[ep].sum()
+        order = [k for k in np.argsort(-eps) if eps[k] > 0.05]
+        col = {k: REDS[min(i, 2)] for i, k in enumerate(order)}; col[sw] = GOLD
+        dis['color'] = [col.get(i, GRAY) for i in dis.dist]
+        dis.plot(ax=ax, color=dis.color, edgecolor='white', linewidth=2.2)
+        counties.boundary.plot(ax=ax, color='#ffffff', linewidth=0.4, alpha=0.6)
+        dis[dis.dist == sw].boundary.plot(ax=ax, color=INK, linewidth=3.4)
+        elpaso.boundary.plot(ax=ax, color=INK, linewidth=1.6, linestyle=(0, (4, 2)))
+        ax.set_xlim(x0, x1); ax.set_ylim(y0, y1)
+        from shapely.geometry import box
+        win = box(x0, y0, x1, y1)
+        for _, row in dis.iterrows():
+            part = row.geometry.intersection(win)
+            if part.is_empty or part.area < 1.2e9: continue
+            pt = part.representative_point()
+            lab = f'{100 * sh[row.dist]:.0f}% D'
+            if row.dist == sw: lab = f'Toss-up\n{100 * sh[row.dist]:.1f}% D'
+            ax.text(pt.x, pt.y, lab, ha='center', va='center', fontsize=14 if row.dist == sw else 12.5, color=INK if (row.dist == sw or row.dist in col) else INK2,
+                    fontweight='bold' if row.dist == sw else 'normal', path_effects=halo)
+        c = elpaso.geometry.iloc[0].centroid
+        ax.annotate('El Paso County\n(Colorado Springs)', (c.x + 25000, c.y - 20000), xytext=(x1 - 5000, c.y - 55000), ha='right', va='center',
+                    fontsize=12, color=INK, arrowprops=dict(arrowstyle='-', color=INK, lw=1), path_effects=halo)
+        ax.set_axis_off(); ax.set_aspect('equal'); ax.set_title(head, fontsize=19, color=INK, pad=26)
+        nsplit = len(order)
+        ax.text(0.5, 1.0, 'Colorado Springs in one district' if nsplit == 1 else f'Colorado Springs split among {nsplit} districts', transform=ax.transAxes, ha='center', va='bottom', fontsize=14, color=INK2)
+        seats = int((sh > 0.5).sum())
+        winner = 'Democrat' if sh[sw] > 0.5 else 'Republican'
+        ax.text(0.5, -0.025, f'Toss-up district goes {winner}: {seats} Democratic seats', transform=ax.transAxes, ha='center', va='top', fontsize=16, color=INK)
+    fig.text(0.5, 0.06, 'Across all 1.2 million legal maps: Democrats win 5 or more seats in 69% of maps that keep the Springs whole, and 40% of maps that split it.',
+             ha='center', fontsize=14, color=INK2)
+    save(fig, 'slide_springs_examples')
+
+
+SLIDES = {'springs_examples': springs_examples, 'springs_where': springs_where, 'co8': co8_real, 'springs_simple': springs_simple, 'springs': springs_side_by_side, 'influence': community_influence_map, 'toy_metrics': toy_metrics, 'toy_weights': toy_weights, 'collections': collection_maps, 'swing': swing_district, 'importance': importance, 'formula': formula, 'close': close_elections}
 if __name__ == '__main__':
     for k in (sys.argv[1:] or SLIDES):
         SLIDES[k]()

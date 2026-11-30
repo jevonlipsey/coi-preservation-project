@@ -182,9 +182,11 @@ Which communities drive this? We checked every community: do maps that keep it w
 
 Here's why. Every district needs the same number of people, about 722,000, and most Coloradans live in one long strip from Pueblo up to Fort Collins. El Paso County, which is Colorado Springs, has 730,000 people: almost exactly one district.
 
-Keep it whole, and it fills one district by itself: a safe Republican seat, with the Springs' Republican voters packed inside it. The other districts get built from what's left, and the toss-up district, which often reaches into the Douglas County suburbs, ends up 51 percent Democratic. Democrats win five or more seats in 69 percent of these maps.
+Look at Map A. Colorado Springs is kept whole, so it fills one district by itself, the red one: a safe Republican seat with the Springs' Republican voters packed inside. The rest of the map gets built from what's left, and the toss-up district, in gold, pairs the Douglas County suburbs with Jefferson County. It's 52.8 percent Democratic, so a Democrat wins it: 5 Democratic seats.
 
-Split it, and about a third of El Paso has to go into a neighboring district. Its Republicans get cracked across districts. That neighbor now has too many people, so it gives some away to the next one, and so on up the Front Range, like dominoes. When it settles, the toss-up district is a different mix, usually up north in Weld and Larimer, and a point more Republican. Democrats win five or more seats in only 40 percent of these maps.
+Now Map B. Colorado Springs is split among three districts, the three reds, so its Republicans are cracked. One piece joins Douglas County and makes that district safely Republican. Those neighbors now have too many people, so they pass some to the next district, and so on up the Front Range, like dominoes. When it settles, the toss-up district is up north in Larimer and Weld, at 49.9 percent. A Republican wins it: 4 Democratic seats.
+
+These are just two maps, but the pattern holds across all of them: Democrats win five or more seats in 69 percent of maps that keep the Springs whole, and 40 percent of maps that split it.
 
 So the Springs aren't in the swing district. They're the first domino. Keeping them whole packs Republicans; splitting them cracks them.
 
