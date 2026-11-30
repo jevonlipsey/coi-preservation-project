@@ -60,7 +60,7 @@ The same story as `docs/TALK.md`, laid out over the current four Canva columns. 
 ## Column 4 — Results
 
 **1. The community list moves seats.** *(Figure: `slide2_importance.png`)*
-- **Same legal maps, different communities:** the likely delegation changes from **4–4 to 5–3**.
+- **Same legal maps, different communities:** across all legal maps 4–4 (41%) vs 5–3 (48%) is close to a coin flip. Keep resident communities together and Democrats win 5+ seats in **90%** of maps; keep the economic layers together and it's 4–4 in **75%**.
 - Resident communities: +0.41 Democratic seats. Economic layers: −0.42.
 - Weighting equally instead of by population: +0.41 → +0.13.
 

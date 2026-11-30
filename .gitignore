@@ -127,3 +127,4 @@ AGENTS.md
 .opencode/*
 # 12 MB map; regenerate with: python analysis/make_figures.py basin
 /figures/fig3_front_range_basin.pdf
+figures/deck/cropped/
