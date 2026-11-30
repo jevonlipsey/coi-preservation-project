@@ -323,6 +323,7 @@ text(s, 0.8, 2.85, 8.4, 0.5, ['Questions?'], size=18, color=INK2, align=PP_ALIGN
 s = new_slide('Citations')
 text(s, 0.6, 1.3, 8.8, 3.8, [
     'Becker, A., and Gold, D. The gameability of redistricting criteria. Journal of Computational Social Science 5, 2 (2022), 1735–1777.',
+    'Chen, J., and Rodden, J. Unintentional gerrymandering: Political geography and electoral bias in legislatures. Quarterly Journal of Political Science 8, 3 (2013), 239–269.',
     'Chen, S. J., Wang, S. S.-H., Grofman, B., Ober Jr, R. F., Barnes, K. T., and Cervas, J. R. Turning communities of interest into a rigorous standard for fair districting. Stan. JCR & CL 18 (2022), 101.',
     'Colorado Department of Natural Resources. Colorado spatial data portal. https://geodata.colorado.gov/, 2026.',
     'Colorado Independent Redistricting Commissions. Public Portal. https://redistricting.colorado.gov/, 2021. Accessed 2026-07-27.',
