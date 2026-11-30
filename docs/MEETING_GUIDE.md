@@ -142,3 +142,8 @@
 **Toy slides for non-experts:**
 - `slide_toy_metrics.png`: one community cut three ways, and what each metric reports.
 - `slide_toy_weights.png`: which of two plans preserves communities better depends on the weights.
+
+**Use these two instead of `slide_springs_maps.png`:**
+- `slide_co8_real.png`: the real 2021 map with the 2022 and 2024 House results. Same lines; the Democrats' statewide House vote was almost the same (55.2% vs 54.3%); CO-8 flipped by under a point both times (D +0.7, then R +0.8), so the delegation went 5–3 to 4–4. 2026: D +15.
+- `slide_springs_simple.png`: maps that keep the Colorado Springs communities together average 4.83 Democratic seats; maps that split them, 4.47.
+
