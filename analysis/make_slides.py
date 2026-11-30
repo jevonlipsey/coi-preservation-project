@@ -402,7 +402,66 @@ def springs_side_by_side():
     save(fig, 'slide_springs_maps')
 
 
-SLIDES = {'springs': springs_side_by_side, 'influence': community_influence_map, 'toy_metrics': toy_metrics, 'toy_weights': toy_weights, 'collections': collection_maps, 'swing': swing_district, 'importance': importance, 'formula': formula, 'close': close_elections}
+# the real CO-8, same lines every year
+def co8_real():
+    import geopandas as gpd
+    import matplotlib.patheffects as pe_
+    v = gpd.read_file('data/inputs/census_vtds/co.shp')
+    nodes = json.load(open('data/inputs/coi-graphs/co_cog_src_resident.json'))['nodes']
+    g = v[['geometry']].copy(); g['cd'] = [int(nd['district_2021']) for nd in nodes]
+    dis = g.dissolve('cd').reset_index()
+    years = [('2022', {1, 2, 6, 7, 8}, '5 Democrats, 3 Republicans', '55.2%', 'Caraveo (D) 48.4%  ·  Kirkmeyer (R) 47.7%'),
+             ('2024', {1, 2, 6, 7}, '4 Democrats, 4 Republicans', '54.3%', 'Evans (R) 49.0%  ·  Caraveo (D) 48.2%')]
+    fig = plt.figure(figsize=(13.33, 7.5))
+    title(fig, 'Colorado\'s real congressional map: same lines, different outcome', 'U.S. House results on the 2021 commission map; CO-8 outlined')
+    halo = [pe_.withStroke(linewidth=3, foreground='white')]
+    for k, (yr, dem, seats, sv, co8) in enumerate(years):
+        ax = fig.add_axes([0.02 + k * 0.33, 0.2, 0.3, 0.58])
+        dis.assign(c=[DEM if c in dem else REP for c in dis.cd]).plot(ax=ax, color=dis.assign(c=[DEM if c in dem else REP for c in dis.cd]).c,
+                                                                       alpha=0.75, edgecolor='white', linewidth=1.2)
+        dis[dis.cd == 8].boundary.plot(ax=ax, color=INK, linewidth=3)
+        pt = dis[dis.cd == 8].geometry.iloc[0].representative_point()
+        ax.annotate('CO-8', (pt.x, pt.y), xytext=(pt.x + 170000, pt.y + 60000), fontsize=15, color=INK,
+                    arrowprops=dict(arrowstyle='-', color=INK, lw=1.3), path_effects=halo)
+        ax.set_axis_off(); ax.set_aspect('equal'); ax.set_title(yr, fontsize=24, color=INK, pad=4)
+        ax.text(0.5, -0.04, f'{seats}\nDemocrats\' statewide House vote: {sv}\nCO-8: {co8}', transform=ax.transAxes, ha='center', va='top',
+                fontsize=14, color=INK, linespacing=1.5)
+    ax = fig.add_axes([0.72, 0.24, 0.25, 0.5])
+    yrs = ['2022', '2024', '2026']; m = [0.7, -0.8, 15.0]
+    ax.bar(yrs, m, color=[DEM if x > 0 else REP for x in m], width=0.6)
+    for i_, x in enumerate(m):
+        ax.text(i_, x + (0.6 if x > 0 else -0.6), f'{"D" if x > 0 else "R"} +{abs(x):.1f}', ha='center', va='bottom' if x > 0 else 'top', fontsize=16, color=INK)
+    ax.axhline(0, color=INK2, lw=1.2); ax.set_ylim(-4, 18); ax.set_yticks([])
+    ax.spines['left'].set_visible(False); ax.tick_params(axis='x', labelsize=16, length=0)
+    ax.set_title('CO-8 winning margin (points)', fontsize=17, color=INK, pad=6)
+    fig.text(0.5, 0.035, 'Statewide, Democrats won almost the same share both years. One district decided by under a point flipped the delegation from 5–3 to 4–4.',
+             ha='center', fontsize=14, color=INK2)
+    save(fig, 'slide_co8_real')
+
+
+# the Colorado Springs mechanism, as two numbers
+def springs_simple():
+    df = pd.read_csv('data/derived/clean/springs_mechanism.csv')
+    q = df.groupby('q', observed=True).agg(seats=('seats', 'mean'), swing=('swing_dshare', 'mean'), main=('ep_in_main', 'mean'))
+    rows = [('Legal maps that split\nColorado Springs\' communities', q.loc['least whole'], REP), ('Legal maps that keep\nthem together', q.loc['most whole'], DEM)]
+    fig, ax = plt.subplots(figsize=(13.33, 7.5))
+    fig.subplots_adjust(left=0.3, right=0.78, top=0.72, bottom=0.18)
+    title(fig, 'Keeping Colorado Springs together, and what it does statewide', 'Neutral legal Congress maps, 2020 presidential vote')
+    for yi, (lab, r_, col) in zip([1, 0], rows):
+        ax.plot([4, r_.seats], [yi, yi], color='#e3e3e3', lw=3, zorder=1)
+        ax.scatter(r_.seats, yi, s=520, color=col, zorder=3)
+        ax.text(r_.seats + 0.05, yi, f'{r_.seats:.2f} Democratic seats', va='center', fontsize=20, color=INK)
+        ax.text(-0.02, yi, lab, transform=ax.get_yaxis_transform(), ha='right', va='center', fontsize=17, color=INK)
+        ax.text(r_.seats + 0.05, yi - 0.3, f'El Paso County: {100 * r_.main:.0f}% in one district  ·  swing district {100 * r_.swing:.1f}% D',
+                va='center', fontsize=13.5, color=INK2)
+    ax.set_xlim(4, 5.6); ax.set_ylim(-0.6, 1.6); ax.set_yticks([]); ax.set_xticks([4, 4.5, 5])
+    ax.set_xlabel('Expected Democratic seats (of 8)', fontsize=15, color=INK2); ax.spines['left'].set_visible(False)
+    fig.text(0.5, 0.05, 'Keeping the Springs whole keeps Republican-leaning El Paso in one district, which packs its voters.\nSplitting it spreads them across districts, and the statewide map leans one-third of a seat more Republican.',
+             ha='center', fontsize=14, color=INK2, linespacing=1.4)
+    save(fig, 'slide_springs_simple')
+
+
+SLIDES = {'co8': co8_real, 'springs_simple': springs_simple, 'springs': springs_side_by_side, 'influence': community_influence_map, 'toy_metrics': toy_metrics, 'toy_weights': toy_weights, 'collections': collection_maps, 'swing': swing_district, 'importance': importance, 'formula': formula, 'close': close_elections}
 if __name__ == '__main__':
     for k in (sys.argv[1:] or SLIDES):
         SLIDES[k]()
