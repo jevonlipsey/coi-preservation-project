@@ -98,7 +98,7 @@ Each new map depends only on the current one, with no memory of how it got there
 
 Run it long enough, and how often each outcome shows up, say five Democratic seats, settles down. That share is our estimate of the odds. That's the Monte Carlo part: estimating odds by random sampling, like rolling dice many times.
 
-Every map follows the rules: equal population, connected districts, and few county splits, like the real map. Altogether we have 1.18 million legal maps.
+Every map follows the rules: equal population, connected districts, and few county splits, like the real map. Altogether we have 1.2 million legal maps.
 
 For each community list, we keep the 1 percent of maps that keep those communities together best, and count how many seats each party would win, using the 2020 presidential vote.
 
@@ -119,7 +119,7 @@ If asked whether it picks every legal map equally: not exactly. This method, cal
 (Say "merge and re-split," not "flip": flip chains move one precinct at a time; ours moves whole districts.)
 """,
 9: """
-This is the main result. Each bar compares the best-preserving maps for one list with all 1.18 million legal maps.
+This is the main result. Each bar compares the best-preserving maps for one list with all 1.2 million legal maps.
 
 Keep the communities residents drew together, and Democrats gain about four-tenths of a seat on average. Keep the economic regions together, and Republicans gain about the same.
 
@@ -130,6 +130,8 @@ The rules and the pile of legal maps are the same, and none of these maps has a 
 And look at the second bar: the same resident communities, but counting each community equally instead of by population. The effect drops by two-thirds. How much each community counts matters too.
 
 If asked whether it's just TCP: no. Under every score we tried, resident communities favor Democrats more than the economic layers, by a quarter of a seat to more than three-quarters. (Backup: every metric.)
+
+If asked whether 4–4 (like 2024) is unusual: no. Across all legal maps, Democrats average 4.69 seats, but that's an average: 5–3 happens in 48% of maps and 4–4 in 41%. It's close to a coin flip, which is why the community choice matters: it tips the coin.
 
 If asked about the Denver Basin: dropping communities bigger than one district halves the economic effect, to −0.20. (Backup.)
 """,

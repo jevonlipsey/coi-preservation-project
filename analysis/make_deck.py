@@ -215,16 +215,16 @@ Each is a reasonable answer to "which communities should we keep together?" The 
 """)
 
 # 7 experiment
-s = new_slide('We compared 1.18 million legal maps', """
+s = new_slide('We compared 1.2 million legal maps', """
 Here's the experiment.
 We used a computer program to generate random Colorado congressional maps. Each step makes a small random change, and every map follows the rules: equal population, connected districts, and few county splits, like the real map.
-That gave us 1.18 million legal maps, a picture of all the maps a commission could reasonably draw.
+That gave us 1.2 million legal maps, a picture of all the maps a commission could reasonably draw.
 For each community list, we keep the 1 percent of maps that keep those communities together best, and count how many seats each party would win, using the 2020 presidential vote.
 No one is drawing a gerrymander here. We're just choosing, from a pile of legal maps, the ones that best "preserve communities."
 [Play the video: you can watch the program draw map after map. The line at the bottom is the running average of Democratic seats, and the two lists pull it apart.]
 """)
 text(s, 0.6, 1.4, 4.9, 3.6, [
-    [('Generate', True), (' 1.18 million random legal maps of Colorado\'s 8 congressional districts (equal population, connected, few county splits).', False)],
+    [('Generate', True), (' 1.2 million random legal maps of Colorado\'s 8 congressional districts (equal population, connected, few county splits).', False)],
     [('Choose', True), (' the 1% that keep each community list together best.', False)],
     [('Count', True), (' the seats each party would win, using the 2020 presidential vote.', False)]],
     size=15, space=14, bullets=True)
@@ -234,8 +234,8 @@ text(s, 5.7, 1.4 + ph + 0.08, 3.7, 0.8, ['The map-drawing program at work: every
 
 # 8 main finding
 fig_slide('Which communities count shifts the delegation', 'slide2_importance',
-          'Across all 1.18 million legal maps, a 4–4 split (41%) and 5–3 (48%) are close to a coin flip. Keep the resident communities together and Democrats '
-          'win 5 or more seats in 90% of maps; keep the economic regions together and it is 4–4 in 75%.', """
+          'A typical legal map is a coin flip between 5–3 (48% of maps) and 4–4 (41%). Keep the resident communities together and Democrats '
+          'win 5 or more seats in 90% of maps. Keep the economic regions together and it\'s 4–4 in 75%.', """
 This is the main result. Each bar compares the best-preserving maps for one list with all legal maps.
 Keep the communities residents drew together, and Democrats gain about four-tenths of a seat. Keep the economic regions together, and Republicans gain about the same.
 What that means in practice: across all legal maps, 4–4 versus 5–3 is close to a coin flip. Pick the resident list and Democrats win five or more seats in 90 percent of maps. Pick the economic list and it's 4–4 in 75 percent.

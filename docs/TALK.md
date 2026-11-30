@@ -104,7 +104,7 @@ Keep an eye on two of these maps: the green one, communities residents drew them
 
 If asked why oil and gas fields or ski areas count as communities: people live and work there, and decisions about energy, public lands and tourism shape their daily lives together. Colorado's own definition of a community of interest includes shared economic and industry interests that federal policy can affect, and most ski areas sit on federal Forest Service land. These layers also came from the state's own redistricting portal. Whether they should count is exactly the kind of choice we're saying should be made in public.
 
-## 8. We compared 1.18 million legal maps
+## 8. We compared 1.2 million legal maps
 
 Here's the experiment.
 
@@ -114,7 +114,7 @@ Each new map depends only on the current one, with no memory of how it got there
 
 Run it long enough, and how often each outcome shows up, say five Democratic seats, settles down. That share is our estimate of the odds. That's the Monte Carlo part: estimating odds by random sampling, like rolling dice many times.
 
-Every map follows the rules: equal population, connected districts, and few county splits, like the real map. Altogether we have 1.18 million legal maps.
+Every map follows the rules: equal population, connected districts, and few county splits, like the real map. Altogether we have 1.2 million legal maps.
 
 For each community list, we keep the 1 percent of maps that keep those communities together best, and count how many seats each party would win, using the 2020 presidential vote.
 
@@ -136,7 +136,7 @@ No one is drawing a gerrymander here. We're just choosing, from a pile of legal 
 
 ## 9. Which communities count shifts the delegation
 
-This is the main result. Each bar compares the best-preserving maps for one list with all 1.18 million legal maps.
+This is the main result. Each bar compares the best-preserving maps for one list with all 1.2 million legal maps.
 
 Keep the communities residents drew together, and Democrats gain about four-tenths of a seat on average. Keep the economic regions together, and Republicans gain about the same.
 
@@ -148,7 +148,9 @@ And look at the second bar: the same resident communities, but counting each com
 
 - If asked whether it's just TCP: no. Under every score we tried, resident communities favor Democrats more than the economic layers, by a quarter of a seat to more than three-quarters. (Backup: every metric.)
 
-- If asked about the Denver Basin: dropping communities bigger than one district halves the economic effect, to −0.20. (Backup.)
+- If asked whether 4–4 (like 2024) is unusual: no. Across all legal maps, Democrats average 4.69 seats, but that's an average: 5–3 happens in 48% of maps and 4–4 in 41%. It's close to a coin flip, which is why the community choice matters: it tips the coin.
+
+If asked about the Denver Basin: dropping communities bigger than one district halves the economic effect, to −0.20. (Backup.)
 
 ## 10. Colorado's 8th District is a coin flip
 
