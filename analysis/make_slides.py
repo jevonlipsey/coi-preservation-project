@@ -461,7 +461,47 @@ def springs_simple():
     save(fig, 'slide_springs_simple')
 
 
-SLIDES = {'co8': co8_real, 'springs_simple': springs_simple, 'springs': springs_side_by_side, 'influence': community_influence_map, 'toy_metrics': toy_metrics, 'toy_weights': toy_weights, 'collections': collection_maps, 'swing': swing_district, 'importance': importance, 'formula': formula, 'close': close_elections}
+# where the swing district forms when the Springs are kept whole vs split (analysis/springs_where.py)
+def springs_where():
+    import geopandas as gpd
+    import matplotlib.patheffects as pe_
+    from matplotlib.colors import LinearSegmentedColormap
+    v = gpd.read_file('data/inputs/census_vtds/co.shp')
+    counties = gpd.read_parquet('data/derived/co_counties.parquet').to_crs(v.crs)
+    fr = np.load('data/derived/springs_swing_freq.npz')
+    df = pd.read_csv('data/derived/clean/springs_where.csv')
+    q = df.groupby('q', observed=True).agg(swing=('swing_dshare', 'mean'), five=('seats', lambda s: (s >= 5).mean()))
+    names = {'041': 'El Paso\n(Colorado Springs)', '123': 'Weld', '069': 'Larimer', '001': 'Adams', '031': 'Denver', '035': 'Douglas',
+             '059': 'Jefferson', '005': 'Arapahoe', '101': 'Pueblo', '013': 'Boulder'}
+    front = counties[counties.COUNTYFP20.isin(list(names) + ['014', '039', '119', '093', '047', '019'])]
+    x0, y0, x1, y1 = front.total_bounds
+    cmap = LinearSegmentedColormap.from_list('swing', ['#ffffff', '#f6d9b8', '#e39a52', '#b3561a', '#6e2f0b'])
+    halo = [pe_.withStroke(linewidth=3, foreground='white')]
+    fig, axes = plt.subplots(1, 2, figsize=(13.33, 7.5))
+    fig.subplots_adjust(left=0.02, right=0.98, top=0.74, bottom=0.19, wspace=0.0)
+    title(fig, 'Where the swing district forms', 'Darker areas are more often part of the swing district (the 4th most Republican of 8), across neutral legal maps')
+    panels = [('Colorado Springs kept whole', 'whole', q.loc['most whole']), ('Colorado Springs split', 'split', q.loc['least whole'])]
+    for ax, (lab, key, r_) in zip(axes, panels):
+        g = v[['geometry']].copy(); g['f'] = fr[key]
+        g.plot(ax=ax, column='f', cmap=cmap, vmin=0, vmax=0.6, linewidth=0)
+        counties.boundary.plot(ax=ax, color='#9a9a9a', linewidth=0.6)
+        counties[counties.COUNTYFP20 == '041'].boundary.plot(ax=ax, color=INK, linewidth=2.6)
+        for _, row in counties[counties.COUNTYFP20.isin(names)].iterrows():
+            pt = row.geometry.representative_point()
+            if row.COUNTYFP20 in ('031', '014'): continue
+            ax.text(pt.x, pt.y, names[row.COUNTYFP20], ha='center', va='center', fontsize=12.5 if row.COUNTYFP20 != '041' else 13.5,
+                    color=INK, path_effects=halo, fontweight='bold' if row.COUNTYFP20 == '041' else 'normal')
+        ax.set_xlim(x0 - 5000, x1 + 5000); ax.set_ylim(y0 - 5000, y1 + 5000)
+        ax.set_axis_off(); ax.set_aspect('equal'); ax.set_title(lab, fontsize=20, color=INK, pad=6)
+        ax.text(0.5, -0.03, f'Swing district: {100 * r_.swing:.1f}% Democratic\nDemocrats win 5 or more seats in {100 * r_.five:.0f}% of maps',
+                transform=ax.transAxes, ha='center', va='top', fontsize=16, color=INK)
+    fig.text(0.5, 0.035, 'El Paso County holds almost exactly one district\'s worth of people (730,000; a district is 722,000). Kept whole, it fills one district,\n'
+             'and the swing district often reaches south into Douglas County. Split, its leftover piece joins a neighbor, the lines shift, and the swing district moves north.',
+             ha='center', fontsize=13, color=INK2, linespacing=1.4)
+    save(fig, 'slide_springs_where')
+
+
+SLIDES = {'springs_where': springs_where, 'co8': co8_real, 'springs_simple': springs_simple, 'springs': springs_side_by_side, 'influence': community_influence_map, 'toy_metrics': toy_metrics, 'toy_weights': toy_weights, 'collections': collection_maps, 'swing': swing_district, 'importance': importance, 'formula': formula, 'close': close_elections}
 if __name__ == '__main__':
     for k in (sys.argv[1:] or SLIDES):
         SLIDES[k]()

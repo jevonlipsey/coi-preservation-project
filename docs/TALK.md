@@ -6,7 +6,7 @@ Matches `figures/deck/whose_community_counts.pptx` slide for slide; the same scr
 
 **How not to ramble:** say the slide's title out loud first; it's the point of the slide. Then walk through the picture. The caption under each figure says what it shows, so you don't have to explain every number.
 
-**Timing:** about 1 minute per slide, 12–14 minutes total. Skip the backup slides unless asked.
+**Timing:** about 1 minute per slide, 14–16 minutes total. Skip the backup slides unless asked.
 
 ---
 
@@ -22,13 +22,21 @@ Every ten years, states redraw their district lines, and those lines decide who 
 
 Good districts follow a few rules: equal population, connected, compact, the Voting Rights Act, and keeping communities and counties together.
 
-This map is what most people picture when they hear "gerrymandering": a strange shape drawn to win. Courts struck this one down.
+This is Colorado's map. Since 2021 it has been drawn by an independent commission: four Democrats, four Republicans and four unaffiliated members, so no party draws its own lines.
 
-But today you don't need a strange shape. A computer can draw millions of normal-looking, legal maps in an afternoon. You only have to pick one, and give a good reason.
+That should make it fair. But even an independent commission has to make choices, and that's what we studied.
 
-One of the best-sounding reasons is "we kept communities together." That's what we studied.
+## 3. Gerrymanders no longer need strange shapes
 
-## 3. Colorado must preserve communities of interest
+This is what most people picture when they hear "gerrymandering": a strange shape drawn to win. Pennsylvania's courts struck this one down.
+
+Now look at North Carolina's 2016 map. The districts look ordinary. But the legislators said openly that they drew it, using past election results, to elect 10 Republicans and 3 Democrats. In 2016 it did exactly that.
+
+In 2019 the Supreme Court ruled that federal courts can't stop partisan gerrymandering. So the rules states write for themselves, like "keep communities together," are what's left.
+
+And with computers, you don't need strange shapes. You can generate millions of normal-looking, legal maps and pick the one you like, with a good-sounding reason. "We kept communities together" is one of the best-sounding reasons there is.
+
+## 4. Colorado must preserve communities of interest
 
 A community of interest is a group of people with shared interests, like a neighborhood, a farming region, or a tribal nation. Keeping it in one district lets it speak with one voice.
 
@@ -38,7 +46,7 @@ But communities overlap, they have messy edges, and you can't keep them all whol
 
 And the law never says which communities count, or how much each one matters. Someone has to decide that.
 
-## 4. We measure preservation with TCP
+## 5. We measure preservation with TCP
 
 To measure how well a map keeps a community together, we use Total Community Preservation, or TCP.
 
@@ -48,7 +56,7 @@ If the community is kept whole, that's 100 percent. Split down the middle, it's 
 
 Compare that to just counting splits: both of these count as "one split." TCP can tell a nibble from a cut, and you can explain it to anyone.
 
-## 5. Which plan wins depends on how communities count
+## 6. Which plan wins depends on how communities count
 
 Here's the catch. Two maps of the same toy state: one big community and three small ones.
 
@@ -58,7 +66,7 @@ Which map preserves communities better? If each person counts the same, Plan A. 
 
 So "preserve communities" isn't one rule. Someone has to decide which communities count and how much each one counts. TCP makes that a number you have to write down. Most scores hide it.
 
-## 6. We tested five real lists of communities
+## 7. We tested five real lists of communities
 
 We didn't make these up. In 2021 Colorado collected community maps from the public and from state agencies. We sorted them into five lists, each from one kind of source:
 
@@ -66,7 +74,7 @@ maps drawn by residents, library and park districts, disadvantaged communities a
 
 Each is a reasonable answer to "which communities should we keep together?" The question is whether the answer you pick changes the outcome.
 
-## 7. We compared 1.18 million legal maps
+## 8. We compared 1.18 million legal maps
 
 Here's the experiment.
 
@@ -78,7 +86,9 @@ For each community list, we keep the 1 percent of maps that keep those communiti
 
 No one is drawing a gerrymander here. We're just choosing, from a pile of legal maps, the ones that best "preserve communities."
 
-## 8. Which communities count shifts the delegation
+[Play the video: you can watch the program draw map after map. The line at the bottom is the running average of Democratic seats, and the two lists pull it apart.]
+
+## 9. Which communities count shifts the delegation
 
 This is the main result. Each bar compares the best-preserving maps for one list with all legal maps.
 
@@ -90,7 +100,7 @@ Same rules, same pile of legal maps, no weird shapes. Just a different answer to
 
 And look at the second bar: same resident communities, but counting each community equally instead of by population. The effect drops by two-thirds. How much each community counts matters too.
 
-## 9. Colorado's 8th District is a coin flip
+## 10. Colorado's 8th District is a coin flip
 
 Why does a fraction of a seat matter? Because of districts like this one.
 
@@ -100,7 +110,7 @@ But the 8th District is drawn so close to 50/50 that it flipped by less than a p
 
 The lines didn't change; voters shifted a little. When a district sits that close to the line, small things decide it.
 
-## 10. Community choices move the swing district
+## 11. Community choices move the swing district
 
 In our maps, the district that decides between 4–4 and 5–3 is the fourth most Republican of the eight. On the real map, that's the 8th.
 
@@ -110,23 +120,29 @@ Keep the resident communities together and it moves to 51.9. Keep the economic r
 
 So the choice of communities moves this district by one to two points, which is exactly the margin these races are decided by.
 
-## 11. Colorado Springs, not Denver, swings seats
+## 12. Colorado Springs, not Denver, swings seats
 
-Which communities drive this? We checked every community: do maps that keep it whole win different seats than maps that split it?
+Which communities drive this? We checked every community: do maps that keep it whole win different seats than maps that split it? The biggest effect by far is Colorado Springs.
 
-The biggest one is Colorado Springs. Maps that keep the Springs communities together average 4.83 Democratic seats; maps that split them, 4.47.
+Here's why. El Paso County, which is Colorado Springs, has almost exactly one district's worth of people.
 
-That sounds backwards, because the Springs lean Republican. It's packing: keeping it whole puts those Republican voters in one district, so they can't tip the swing district next door.
+Keep it whole, and it fills one district by itself. Its Republican voters are all in that one district, and the swing district forms farther north, often reaching into the Douglas County suburbs. It ends up at 51 percent Democratic, and Democrats win five or more seats in 69 percent of maps.
 
-Meanwhile Denver sent more than half of all the community maps residents drew, but Denver is so Democratic that no line inside it changes a winner.
+Split it, and the leftover piece has to join a neighboring district. That shifts the lines all the way up the Front Range, and the swing district moves north into Weld and Larimer, at 50 percent. Democrats win five or more in only 40 percent of maps.
 
-So it's not about who speaks up the most. It's about where a community sits.
+So the Springs aren't in the swing district. They're the first domino.
 
-## 12. There is no neutral choice
+Meanwhile Denver sent more than half of the community maps residents drew, but Denver is so Democratic that no line inside it changes a winner. It's not who speaks up the most; it's where a community sits.
+
+## 13. There is no neutral choice
 
 So can we just pick the neutral option? We looked, and there isn't one.
 
-Count communities by population, and a few big ones steer the map. Count every community equally, and maps lean slightly Republican in almost every election.
+Count communities by population, and a few big ones steer the map. In Colorado the biggest communities are suburbs, around Colorado Springs, in Douglas County, in Weld County. Keeping them whole packs Republican-leaning voters together, which helps Democrats.
+
+Count every community equally, and hundreds of small neighborhoods count just as much as those suburbs. Most of them are in Democratic areas like Denver. Keeping those whole packs Democrats together, and maps lean slightly Republican in almost every election.
+
+That's our explanation, and it matches a known pattern: Democrats are concentrated in cities, so rules that reward keeping small local areas together tend to pack them.
 
 Even Colorado's county rule moves the expected delegation by about half a seat on its own.
 
@@ -134,7 +150,7 @@ And keeping a huge community whole packs its voters. The oil and gas region in o
 
 The honest goal isn't a neutral rule. It's a stated one.
 
-## 13. Takeaways
+## 14. Takeaways
 
 Three things to remember.
 
@@ -146,19 +162,25 @@ Three: you can't make the choice neutral, but you can make it public. Commission
 
 Our next step is to set those weights from the thousands of public comments Colorado already collected.
 
-## 14. Thank you
+And we want to repeat this for the state legislature. A congressional district has 720,000 people, so most small communities stay whole no matter what. A state House district has about 89,000, so that's where neighborhood-sized communities actually get split, and where these choices bite hardest.
+
+## 15. Thank you
 
 Preserving communities isn't neutral. The real question is whose community counts, and that should be decided in public. Thank you, happy to take questions.
 
-## 17. Backup: does the formula matter?
+## 18. Backup: does the formula matter?
 
 If asked whether TCP versus split count matters: when you only pick from random maps, hardly at all once the weights are fixed. When someone actively steers toward a score, the formula matters about as much as the weights. Split count leans Republican in every collection.
 
-## 18. Backup: close elections
+## 19. Backup: is it true for every metric?
+
+If asked whether the resident-versus-economic result depends on TCP: when choosing from random maps, resident communities favor Democrats more than the economic layers under every score we tried. The size of the gap depends on the score, from about a quarter of a seat to more than three-quarters. When a map is steered toward split count, the gap disappears.
+
+## 20. Backup: close elections
 
 If asked whether this is just 2020: the size depends on the election. The swing is big only when a district sits near 50 percent, which is the 2020 presidential vote in our data.
 
-## 19. Backup: communities too big to keep whole
+## 21. Backup: communities too big to keep whole
 
 If asked about the oil and gas community: it's one polygon with 4.4 million people, six districts' worth. No map can keep it whole. We drop any community bigger than one district, a rule applied to every list, and it removes only this one.
 
@@ -168,6 +190,9 @@ If asked about the oil and gas community: it's one polygon with 4.4 million peop
 
 - **"So is it biased?"** Every rule moves seats compared with ignoring it, even the county rule. The issue isn't bias, it's that the choice is hidden.
 - **"Is TCP more neutral than split count?"** No. Nothing is neutral. TCP's advantage is that it states its weights and means something in plain English.
+- **"If CO-8 is north of Denver, how can Colorado Springs matter?"** El Paso County has almost exactly one district's worth of people. Keep it whole and it fills one district; split it, and the leftover piece joins a neighbor, which shifts the lines all the way up the Front Range and moves the swing district north. The Springs are the first domino, not the swing district. *(Slide 12.)*
+- **"Why do population weights help Democrats and equal weights lean Republican?"** Our explanation: the biggest communities are suburbs (Colorado Springs, Douglas County, Weld County). Population weights reward keeping those whole, which packs Republican-leaning voters. Equal weights give hundreds of small, mostly Democratic neighborhoods (half of the small resident communities are in Denver) as much say, and keeping those whole packs Democrats. It fits a known pattern: Democrats are concentrated in cities, so rules that keep small local areas together tend to pack them (Chen and Rodden, 2013). We see it in the data, but it's an explanation, not a proof.
+- **"Is resident vs economic true for every metric?"** When choosing from random maps, yes: resident communities favor Democrats more under every score we tried, by 0.28 to 0.83 seats. When steering toward split count, the gap disappears. *(Backup: every metric.)*
 - **"Did the commission cheat?"** No. The real map keeps resident communities together better than about 80% of random legal maps, which is what its mandate asks. We're not saying anyone gamed it; we're showing how much room the rule leaves.
 - **"Why did keeping the Springs together help Democrats? It's Republican."** Packing. Keeping it whole puts most of its Republican voters in one district, so they can't tip the swing district next door.
 - **"What's the oil-and-gas 'community'?"** One polygon covering 4.4 million people, six districts' worth. No map can keep it whole, so we drop any community bigger than one district. That rule removes only this one. *(Backup slide: communities too big to keep whole.)*

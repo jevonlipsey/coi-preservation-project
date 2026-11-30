@@ -132,9 +132,8 @@ text(s, 0.8, 3.95, 8.4, 0.4, ['MCURE 2026'], size=12, color=INK2, align=PP_ALIGN
 s = new_slide('Redistricting decides who represents us', """
 Every ten years, states redraw their district lines, and those lines decide who represents us.
 Good districts follow a few rules: equal population, connected, compact, the Voting Rights Act, and keeping communities and counties together.
-This map is what most people picture when they hear "gerrymandering": a strange shape drawn to win. Courts struck this one down.
-But today you don't need a strange shape. A computer can draw millions of normal-looking, legal maps in an afternoon. You only have to pick one, and give a good reason.
-One of the best-sounding reasons is "we kept communities together." That's what we studied.
+This is Colorado's map. Since 2021 it has been drawn by an independent commission: four Democrats, four Republicans and four unaffiliated members, so no party draws its own lines.
+That should make it fair. But even an independent commission has to make choices, and that's what we studied.
 """)
 text(s, 0.6, 1.4, 4.6, 3.6, [
     'Districts are supposed to be:',
@@ -144,9 +143,28 @@ text(s, 0.6, 1.4, 4.6, 3.6, [
     size=15, space=7)
 for p in list(s.shapes[-1].text_frame.paragraphs)[1:]:
     p.runs[0].text = '•  ' + p.runs[0].text
-_, ph = picture(s, f'{OLD}/pa_map.png', 5.4, 1.35, 4.0, 2.6)
-text(s, 5.4, 1.35 + ph + 0.08, 4.0, 1.1, ["Pennsylvania's 7th District (2012), struck down in 2018. Today a computer can draw millions of normal-looking legal maps instead, so a mapmaker only has to pick one."],
+_, ph = picture(s, f'{OLD}/enacted.png', 5.4, 1.35, 4.0, 2.9)
+text(s, 5.4, 1.35 + ph + 0.08, 4.0, 0.8, ["Colorado's congressional map, drawn in 2021 by an independent commission of 4 Democrats, 4 Republicans and 4 unaffiliated members."],
      size=11, color=INK2, align=PP_ALIGN.CENTER)
+
+# 3 then vs now
+s = new_slide('Gerrymanders no longer need strange shapes', """
+This is what most people picture when they hear "gerrymandering": a strange shape drawn to win. Pennsylvania's courts struck this one down.
+Now look at North Carolina's 2016 map. The districts look ordinary. But the legislators said openly that they drew it, using past election results, to elect 10 Republicans and 3 Democrats. In 2016 it did exactly that.
+In 2019 the Supreme Court ruled that federal courts can't stop partisan gerrymandering. So the rules states write for themselves, like "keep communities together," are what's left.
+And with computers, you don't need strange shapes. You can generate millions of normal-looking, legal maps and pick the one you like, with a good-sounding reason. "We kept communities together" is one of the best-sounding reasons there is.
+""")
+_, ph = picture(s, f'{OLD}/pa_map.png', 0.6, 1.35, 4.2, 2.75)
+text(s, 0.6, 1.35 + ph + 0.08, 4.2, 0.9, ["Pennsylvania's 7th District (drawn 2011): an obvious shape, struck down by the state's supreme court in 2018."],
+     size=11, color=INK2, align=PP_ALIGN.CENTER)
+ph_box = s.shapes.add_shape(1, Inches(5.2), Inches(1.35), Inches(4.2), Inches(ph))
+ph_box.fill.solid(); ph_box.fill.fore_color.rgb = RGBColor(0xFF, 0xFF, 0xFF); ph_box.line.color.rgb = RGBColor(0xC8, 0xC2, 0xBC)
+ph_box.text_frame.text = 'Insert: North Carolina 2016 congressional map\n(Wikipedia, "North Carolina\'s congressional districts", 2017–2019 map)'
+for p_ in ph_box.text_frame.paragraphs:
+    p_.alignment = PP_ALIGN.CENTER
+    for r_ in p_.runs: r_.font.size = Pt(11); r_.font.name = BODY_FONT; r_.font.color.rgb = INK2
+text(s, 5.2, 1.35 + ph + 0.08, 4.2, 0.9, ['North Carolina (2016): ordinary-looking districts, drawn with past election results to elect 10 Republicans of 13. '
+     'It did. In 2019 the U.S. Supreme Court ruled federal courts cannot stop partisan gerrymanders.'], size=11, color=INK2, align=PP_ALIGN.CENTER)
 
 # 3 communities of interest
 s = new_slide('Colorado must preserve communities of interest', """
@@ -202,14 +220,16 @@ We used a computer program to generate random Colorado congressional maps. Each 
 That gave us 1.18 million legal maps, a picture of all the maps a commission could reasonably draw.
 For each community list, we keep the 1 percent of maps that keep those communities together best, and count how many seats each party would win, using the 2020 presidential vote.
 No one is drawing a gerrymander here. We're just choosing, from a pile of legal maps, the ones that best "preserve communities."
+[Play the video: you can watch the program draw map after map. The line at the bottom is the running average of Democratic seats, and the two lists pull it apart.]
 """)
 text(s, 0.6, 1.4, 4.9, 3.6, [
     [('Generate', True), (' 1.18 million random legal maps of Colorado\'s 8 congressional districts (equal population, connected, few county splits).', False)],
     [('Choose', True), (' the 1% that keep each community list together best.', False)],
     [('Count', True), (' the seats each party would win, using the 2020 presidential vote.', False)]],
     size=15, space=14, bullets=True)
-_, ph = picture(s, f'{OLD}/enacted.png', 5.7, 1.4, 3.7, 2.75)
-text(s, 5.7, 1.4 + ph + 0.08, 3.7, 0.8, ["Colorado's 2021 map, drawn by the independent commission: one of many legal options."], size=11, color=INK2, align=PP_ALIGN.CENTER)
+_, ph = picture(s, 'videos/lever_communities.png', 5.7, 1.4, 3.7, 3.0)
+text(s, 5.7, 1.4 + ph + 0.08, 3.7, 0.8, ['The map-drawing program at work: every frame is a new legal map. Here it is nudged toward keeping each list together.'],
+     size=11, color=INK2, align=PP_ALIGN.CENTER)
 
 # 8 main finding
 fig_slide('Which communities count shifts the delegation', 'slide2_importance',
@@ -243,31 +263,34 @@ So the choice of communities moves this district by one to two points, which is 
 """)
 
 # 11 Springs
-fig_slide('Colorado Springs, not Denver, swings seats', 'slide_springs_simple',
-          'Keeping the Springs communities whole keeps Republican-leaning El Paso County in one district, so the swing district next door leans Democratic. '
-          'Denver sent 55% of the resident maps, but no line inside it changes a winner.', """
-Which communities drive this? We checked every community: do maps that keep it whole win different seats than maps that split it?
-The biggest one is Colorado Springs. Maps that keep the Springs communities together average 4.83 Democratic seats; maps that split them, 4.47.
-That sounds backwards, because the Springs lean Republican. It's packing: keeping it whole puts those Republican voters in one district, so they can't tip the swing district next door.
-Meanwhile Denver sent more than half of all the community maps residents drew, but Denver is so Democratic that no line inside it changes a winner.
-So it's not about who speaks up the most. It's about where a community sits.
+fig_slide('Colorado Springs, not Denver, swings seats', 'slide_springs_where',
+          'Darker areas are more often part of the swing district (the 4th most Republican of 8) across neutral legal maps. '
+          'Denver sent 55% of the resident-drawn maps, but it is so Democratic that no line inside it changes a winner.', """
+Which communities drive this? We checked every community: do maps that keep it whole win different seats than maps that split it? The biggest effect by far is Colorado Springs.
+Here's why. El Paso County, which is Colorado Springs, has almost exactly one district's worth of people.
+Keep it whole, and it fills one district by itself. Its Republican voters are all in that one district, and the swing district forms farther north, often reaching into the Douglas County suburbs. It ends up at 51 percent Democratic, and Democrats win five or more seats in 69 percent of maps.
+Split it, and the leftover piece has to join a neighboring district. That shifts the lines all the way up the Front Range, and the swing district moves north into Weld and Larimer, at 50 percent. Democrats win five or more in only 40 percent of maps.
+So the Springs aren't in the swing district. They're the first domino.
+Meanwhile Denver sent more than half of the community maps residents drew, but Denver is so Democratic that no line inside it changes a winner. It's not who speaks up the most; it's where a community sits.
 """)
 
 # 12 no neutral
 s = new_slide('There is no neutral choice', """
 So can we just pick the neutral option? We looked, and there isn't one.
-Count communities by population, and a few big ones steer the map. Count every community equally, and maps lean slightly Republican in almost every election.
+Count communities by population, and a few big ones steer the map. In Colorado the biggest communities are suburbs, around Colorado Springs, in Douglas County, in Weld County. Keeping them whole packs Republican-leaning voters together, which helps Democrats.
+Count every community equally, and hundreds of small neighborhoods count just as much as those suburbs. Most of them are in Democratic areas like Denver. Keeping those whole packs Democrats together, and maps lean slightly Republican in almost every election.
+That's our explanation, and it matches a known pattern: Democrats are concentrated in cities, so rules that reward keeping small local areas together tend to pack them.
 Even Colorado's county rule moves the expected delegation by about half a seat on its own.
 And keeping a huge community whole packs its voters. The oil and gas region in our data holds 4.4 million people. No map can keep it whole, so we drop any community bigger than one district.
 The honest goal isn't a neutral rule. It's a stated one.
 """)
 text(s, 0.9, 1.45, 8.2, 2.9, [
-    [('Weight by population: ', True), ('a few big communities steer the map.', False)],
-    [('Weight every community equally: ', True), ('maps lean slightly Republican in almost every election.', False)],
+    [('Weight by population: ', True), ('the biggest communities, suburbs around Colorado Springs and Denver, steer the map.', False)],
+    [('Weight every community equally: ', True), ('hundreds of small, mostly Democratic neighborhoods count as much, and maps lean slightly Republican.', False)],
     [('Keep counties whole: ', True), ('moves the expected delegation about half a seat on its own.', False)],
     [('Keep a huge community whole: ', True), ('packs its voters. The Denver Basin oil and gas region holds 4.4 million people, six districts\' worth.', False)]],
-    size=16, space=14, bullets=True)
-text(s, 0.9, 4.35, 8.2, 0.6, ["The goal can't be a neutral rule. It can be a stated one."], size=19, font=TITLE_FONT, align=PP_ALIGN.CENTER)
+    size=14.5, space=9, bullets=True)
+text(s, 0.9, 4.45, 8.2, 0.6, ["The goal can't be a neutral rule. It can be a stated one."], size=19, font=TITLE_FONT, align=PP_ALIGN.CENTER)
 
 # 13 takeaways
 s = new_slide('Takeaways', """
@@ -276,16 +299,17 @@ One: "preserve communities" hides choices: which communities count, and how much
 Two: these choices matter most in close races, which are the ones that decide control.
 Three: you can't make the choice neutral, but you can make it public. Commissions should say which communities and weights they used, and show the results under alternatives. That's why we like TCP: its weights are a number you have to write down, and it means something in plain English.
 Our next step is to set those weights from the thousands of public comments Colorado already collected.
+And we want to repeat this for the state legislature. A congressional district has 720,000 people, so most small communities stay whole no matter what. A state House district has about 89,000, so that's where neighborhood-sized communities actually get split, and where these choices bite hardest.
 """)
 text(s, 0.6, 1.35, 8.8, 2.5, [
     [('"Preserve communities" hides choices: ', False), ('which communities count', True), (' and ', False), ('how much each counts.', True), (' Both move seats.', False)],
     'They matter most in close races, the ones that decide control.',
     [('Commissions should ', False), ('state', True), (' their communities and weights, and show results under alternatives. TCP makes the weights an explicit, plain-language number.', False)]],
     size=15, space=12, bullets=True)
-text(s, 0.6, 3.55, 8.8, 0.45, ['Next steps'], size=22, font=TITLE_FONT)
-text(s, 0.6, 4.05, 8.8, 1.0, [
+text(s, 0.6, 3.15, 8.8, 0.45, ['Next steps'], size=22, font=TITLE_FONT)
+text(s, 0.6, 3.62, 8.8, 1.45, [
     "Weight communities using Colorado's 2021 public testimony (natural language processing).",
-    'Repeat for state legislative maps and other states.'], size=15, space=6, bullets=True)
+    'Repeat for state legislative maps (35 Senate, 65 House districts), where districts are small enough to split neighborhood-sized communities.'], size=15, space=6, bullets=True)
 
 # 14 thank you
 s = new_slide(notes="""
@@ -314,6 +338,24 @@ fig_slide('Backup: does the formula matter?', 'slide3_formula',
           'switching weights (+0.24 to +0.10) and switching formula (+0.10 to −0.06) move seats by about the same amount.', """
 If asked whether TCP versus split count matters: when you only pick from random maps, hardly at all once the weights are fixed. When someone actively steers toward a score, the formula matters about as much as the weights. Split count leans Republican in every collection.
 """)
+s = new_slide('Backup: is it true for every metric?', """
+If asked whether the resident-versus-economic result depends on TCP: when choosing from random maps, resident communities favor Democrats more than the economic layers under every score we tried. The size of the gap depends on the score, from about a quarter of a seat to more than three-quarters. When a map is steered toward split count, the gap disappears.
+""")
+rows = [['Score (best 1% of legal maps)', 'Resident', 'Economic', 'Gap'],
+        ['TCP, population weights', '+0.41', '−0.42', '0.83'], ['Effective splits', '+0.39', '−0.36', '0.75'],
+        ['Square-root entropy', '+0.15', '−0.42', '0.57'], ['Shannon entropy', '+0.14', '−0.42', '0.56'],
+        ['TCP, equal weights', '+0.13', '−0.40', '0.53'], ['Fragments', '+0.15', '−0.21', '0.36'], ['Split count', '+0.08', '−0.20', '0.28']]
+tbl = s.shapes.add_table(len(rows), 4, Inches(1.4), Inches(1.35), Inches(7.2), Inches(0.33 * len(rows))).table
+for j, wd in enumerate([3.6, 1.2, 1.2, 1.2]): tbl.columns[j].width = Inches(wd)
+for i, row in enumerate(rows):
+    for j, val in enumerate(row):
+        c = tbl.cell(i, j); c.text = val; c.fill.solid(); c.fill.fore_color.rgb = RGBColor(0xFF, 0xFF, 0xFF) if i else RGBColor(0xEA, 0xE5, 0xDF)
+        for p_ in c.text_frame.paragraphs:
+            p_.alignment = PP_ALIGN.LEFT if j == 0 else PP_ALIGN.RIGHT
+            for r_ in p_.runs: r_.font.size = Pt(12.5); r_.font.name = BODY_FONT; r_.font.bold = (i == 0); r_.font.color.rgb = INK
+text(s, 1.4, 1.45 + 0.33 * len(rows), 7.2, 0.9, ['Change in expected Democratic seats, 2020 presidential vote. Under every score, maps that best keep resident communities together favor Democrats more '
+     'than maps that best keep the economic layers together. When a map is steered toward a score instead, the gap is 0.46 seats for TCP, 0.30 for equal-weight TCP, and none for split count.'],
+     size=11.5, color=INK2, align=PP_ALIGN.CENTER)
 fig_slide('Backup: close elections', 'slide4_close_elections',
           'Seat swing between maps that best preserve resident submissions and economic layers, under seven statewide elections. '
           'It is large only when about one district sits near 50%.', """
