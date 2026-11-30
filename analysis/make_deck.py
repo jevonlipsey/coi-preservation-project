@@ -369,6 +369,12 @@ fig_slide('Backup: communities too big to keep whole', 'fig12_feasibility_rule',
 If asked about the oil and gas community: it's one polygon with 4.4 million people, six districts' worth. No map can keep it whole. We drop any community bigger than one district, a rule applied to every list, and it removes only this one.
 """)
 
+import sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import deck_notes
+for i, sl in enumerate(prs.slides, 1):
+    if i in deck_notes.NOTES:
+        sl.notes_slide.notes_text_frame.text = deck_notes.note(i)
+
 os.makedirs(OUT, exist_ok=True)
 prs.save(f'{OUT}/whose_community_counts.pptx')
 print('saved', f'{OUT}/whose_community_counts.pptx', len(prs.slides), 'slides')
