@@ -25,10 +25,11 @@ Researchers have proposed several ways to measure how well a plan keeps communit
 
 Becker and Gold (2022) showed that criteria like these can be gamed. Most of the debate since has been about which formula is best.
 
-Our results suggest the formula matters less than that debate implies, and that something else matters more:
+Our results suggest the formula matters less than that debate implies when maps are chosen from random legal maps, and that something else matters at least as much:
 - Shannon entropy, square-root entropy, effective splits and TCP belong to one mathematical family. They differ only in how harshly they treat small fragments.
 - When the weights are held fixed, they pick nearly the same best maps: within 0.07 seats when choosing from random maps.
 - What moves outcomes is the weighting: how much each community counts. Equal weights vs population weights changes the result by 0.28 seats for the same communities.
+- The exception is active optimization: when a mapmaker steers toward a score, the formula matters about as much as the weights (equal-weight TCP +0.10 seats vs split count −0.06, same communities).
 
 Most metrics hide this choice. Split count and the entropies weight every community equally by construction; that's a decision nobody made out loud.
 

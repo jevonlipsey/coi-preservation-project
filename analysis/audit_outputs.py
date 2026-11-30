@@ -13,7 +13,7 @@ from coi.chainio import read_chain, list_chains
 OUT = 'data/derived/clean'
 os.makedirs(OUT, exist_ok=True)
 K = {'cog': 8, 'ss': 35, 'sh': 65}
-ACCEPT = {'neutral': 'neutral', 'simple_37_5': 'tcp_pressure', 'simple_cs_37_5': 'splitcount_pressure'}
+ACCEPT = {'neutral': 'neutral', 'simple_37_5': 'tcp_pressure', 'simple_cs_37_5': 'splitcount_pressure', 'simple_eq_37_5': 'tcp_equal_weights_pressure'}
 
 
 def parse(path):

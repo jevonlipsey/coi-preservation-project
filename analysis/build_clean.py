@@ -17,7 +17,7 @@ COLL = {'src_resident': 'resident', 'src_public_services': 'public_services', 's
 METRIC = {'tcp': 'tcp', 'tcp_eqcoi': 'tcp_equal_weights', 'tcp_eqcat': 'tcp_equal_category_weights',
           'tcp_norm': 'tcp_normalized', 'tcp_small': 'tcp_feasible', 'cs': 'split_count', 'frag': 'fragments',
           'se': 'shannon_entropy', 'sre': 'sqrt_entropy', 'effs': 'effective_splits'}
-DESIGN = {'neutral': 'neutral', 'tcp': 'tcp_pressure', 'cs': 'splitcount_pressure'}
+DESIGN = {'neutral': 'neutral', 'tcp': 'tcp_pressure', 'cs': 'splitcount_pressure', 'tcp_eq': 'tcp_equal_weights_pressure'}
 ELECTIONS = ['PRE20', 'USS20', 'GOV18', 'SOS18', 'ATG18', 'PRE16', 'USS16']
 
 

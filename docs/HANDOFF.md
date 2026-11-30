@@ -15,7 +15,7 @@
 **Framing (revised with Jevon, Nov 28):** "preserve COIs" hides **two** choices that move seats (Fig 0, `fig0_what_moves_seats`; neutral top-1% selection, 2020 President):
 - **which communities:** 0.83-seat swing;
 - **which weights:** population vs equal, 0.28;
-- **the formula barely matters:** with weights fixed, TCP, entropies, split count and fragments agree within 0.07 seats. "TCP vs split count" (0.32) is mostly pop vs equal weights. Economic is the exception (Basin).
+- **the formula barely matters when choosing from random maps, but matters about as much as weights under pressure** (eq-TCP chains, Nov 29: resident +0.24 pop / +0.10 eq / −0.06 split count): with weights fixed, TCP, entropies, split count and fragments agree within 0.07 seats. "TCP vs split count" (0.32) is mostly pop vs equal weights. Economic is the exception (Basin).
 - Effects are largest in close elections (Figs 15, 16). Neutral numbers now use `data/derived/replay_src_thin10` (1.18M plans; every 10th step); results moved by ≤0.015 vs thin-100.
 
 These come from neutral top-1% selection (Fig 0). TCP is pitched for **transparency, not neutrality**. Paper text: `paper/revised_sections.tex`. Team note: `TEAM_UPDATE.md`.

@@ -59,7 +59,7 @@
 - **Slide 3 (formula, two ways):**
   - *Why does choosing from random maps give a bigger swing than optimizing?* Because the best 1% are extreme: their TCP averages 0.96. Our pressure chains only nudge: their maps average 0.93, about the 80th percentile of random maps. A stronger optimizer would likely move seats more.
   - *Is it one map?* No. Each bar is an average over thousands of maps, minus the all-maps average.
-  - The right-hand light bar is provisional until tonight's chains finish.
+  - Final (chains finished Nov 29): when optimizing, switching weights moves +0.24 → +0.10, and switching formula moves +0.10 → −0.06. Both steps are about the same size.
 - **Slide 4 (close elections):**
   - Each election has two purple bars: the seat swing between resident-submission maps and economic-layer maps, with the Basin (dark) and without it (light).
   - The row label says how many districts sit within 2 points of 50% on a typical map.
@@ -124,7 +124,7 @@
 
 - Say **"partisan effect,"** not "bias." Every rule moves seats compared with random maps; the county rule alone moves about 0.5.
 - Say **"choosing from random maps"** vs **"drawing toward a higher score."**
-- Equal-weight optimizing numbers are **provisional** until the chains finish tonight.
+- Equal-weight optimizing numbers are final (Nov 29).
 
 ## 6. New this afternoon: which communities swing seats
 
