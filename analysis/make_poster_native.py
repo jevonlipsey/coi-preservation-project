@@ -236,7 +236,71 @@ def ensemble():
     save(fig, 'ensemble')
 
 
-ALL = {'collections': collections, 'toy_weights': toy_weights, 'seats': seats, 'swing': swing, 'curves': curves, 'ensemble': ensemble}
+def _blob(cx=5.0, cy=3.6, r=2.3, seed=3):
+    """An irregular, community-like shape: a smooth random wobble around a circle."""
+    from shapely.geometry import Polygon
+    rng = np.random.default_rng(seed); t = np.linspace(0, 2 * np.pi, 240, endpoint=False)
+    rad = r * (1 + sum(rng.uniform(0.05, 0.12) * np.sin(k * t + rng.uniform(0, 2 * np.pi)) for k in (2, 3, 4, 6, 9)))
+    return Polygon(np.c_[cx + 1.25 * rad * np.cos(t), cy + rad * np.sin(t)])
+
+
+def _cut_at(poly, frac):
+    """x position of a vertical line leaving `frac` of the polygon's area to its left."""
+    from shapely.geometry import box
+    x0, y0, x1, y1 = poly.bounds; lo, hi = x0, x1
+    for _ in range(60):
+        m = (lo + hi) / 2
+        if poly.intersection(box(x0 - 1, y0 - 1, m, y1 + 1)).area / poly.area < frac: lo = m
+        else: hi = m
+    return (lo + hi) / 2
+
+
+def quantify():
+    """Counter vs disorder metrics on one community split two ways (even vs sliver)."""
+    from shapely.geometry import box
+    blob = _blob()
+    fig = plt.figure(figsize=(W, 4.6))
+    splits = [('Even split', 0.5), ('Sliver split', 0.95)]
+    for i, (lab, f) in enumerate(splits):
+        ax = fig.add_axes([0.005 + i * 0.255, 0.15, 0.24, 0.64])
+        ax.add_patch(plt.Rectangle((0, 0), 10, 7.2, facecolor='white', edgecolor=INK, linewidth=2.5))
+        xc = _cut_at(blob, f)
+        ax.add_patch(plt.Rectangle((0, 0), xc, 7.2, facecolor='#f0f0f0', edgecolor='none', zorder=0))
+        for side, (a, b) in enumerate([(-1, xc), (xc, 11)]):
+            part = blob.intersection(box(a, -1, b, 9))
+            for g in getattr(part, 'geoms', [part]):
+                xs, ys = g.exterior.xy
+                ax.fill(xs, ys, color='#00b894', alpha=0.45 if side == 0 else 0.3, ec='#00896e', lw=2, zorder=2)
+        ax.plot([xc, xc], [0, 7.2], color=INK, lw=4, zorder=3)
+        L = blob.intersection(box(-1, -1, xc, 9)).representative_point(); R = blob.intersection(box(xc, -1, 11, 9)).representative_point()
+        ax.text(L.x if f == 0.5 else L.x - 0.3, 3.6, f'{100 * f:.0f}%', ha='center', va='center', fontsize=22, color=INK, zorder=4)
+        ax.text((xc + 10) / 2 if f > 0.9 else R.x, 1.0 if f > 0.9 else 3.6, f'{100 * (1 - f):.0f}%', ha='center', va='center', fontsize=22, color=INK, zorder=4)
+        ax.set_xlim(-0.2, 10.2); ax.set_ylim(-0.2, 7.4); ax.set_aspect('equal'); ax.set_axis_off()
+        ax.set_title(lab, fontsize=25, color=INK, pad=6)
+    tcp = lambda x: x ** 2 + (1 - x) ** 2
+    se = lambda x: -(x * np.log2(x) + (1 - x) * np.log2(1 - x))
+    sre = lambda x: np.sqrt(x) + np.sqrt(1 - x)
+    rows = [('Counter metrics', None, None), ('Split count', '1', '1'), ('Fragments', '2', '2'),
+            ('Disorder metrics', None, None), ('TCP', f'{tcp(.5):.2f}', f'{tcp(.95):.2f}'),
+            ('Shannon entropy', f'{se(.5):.2f}', f'{se(.95):.2f}'), ('Square-root entropy', f'{sre(.5):.2f}', f'{sre(.95):.2f}')]
+    x0, xa, xb = 0.53, 0.835, 0.945
+    fig.text(xa, 0.9, 'Even', fontsize=21, color=INK, ha='center'); fig.text(xb, 0.9, 'Sliver', fontsize=21, color=INK, ha='center')
+    y = 0.8
+    for k, (rl, va, vb) in enumerate(rows):
+        if va is None:
+            y -= 0.02 if k else 0
+            fig.text(x0, y, rl, fontsize=20, color=INK2, style='italic', va='center'); y -= 0.105; continue
+        same = va == vb
+        fig.text(x0 + 0.015, y, rl, fontsize=21, color=INK, va='center')
+        for xx, v in ((xa, va), (xb, vb)):
+            fig.text(xx, y, v, fontsize=22, ha='center', va='center', color=INK2 if same else INK,
+                     bbox=dict(facecolor='#fde7d9' if not same else 'none', edgecolor='none', pad=3))
+        y -= 0.105
+    fig.text(0.5, 0.045, 'Counter metrics score both splits the same; disorder metrics tell them apart.', fontsize=20, color=INK2, ha='center', va='center')
+    save(fig, 'quantify')
+
+
+ALL = {'collections': collections, 'toy_weights': toy_weights, 'seats': seats, 'swing': swing, 'curves': curves, 'ensemble': ensemble, 'quantify': quantify}
 if __name__ == '__main__':
     for k in (sys.argv[1:] or ALL):
         ALL[k]()
