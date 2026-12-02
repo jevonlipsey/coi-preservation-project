@@ -21,8 +21,8 @@ def save(fig, name):
 def collections():
     import geopandas as gpd
     counties = gpd.read_parquet('data/derived/co_counties.parquet'); crs = counties.crs; state = counties.dissolve()
-    fig, axes = plt.subplots(2, 3, figsize=(W, 6.6))
-    fig.subplots_adjust(left=0.005, right=0.995, top=0.9, bottom=0.07, wspace=0.04, hspace=0.36)
+    fig, axes = plt.subplots(2, 3, figsize=(W, 6.9))
+    fig.subplots_adjust(left=0.005, right=0.995, top=0.9, bottom=0.07, wspace=0.04, hspace=0.42)
     for ax, (m, name) in zip(axes.flat, S.COLLS):
         g = gpd.read_file(f'data/inputs/coi-maps/{m}.geojson').to_crs(crs)
         n = len({c for nd in json.load(open(f'data/inputs/coi-graphs/co_cog_{m}.json'))['nodes'] for c in (nd.get('COI_POPS') or {})})
@@ -31,8 +31,8 @@ def collections():
         cols = g['category'].map(lambda c: S.LAYER_COL.get(c, ('', '#999'))[1])
         gg = g.assign(c=cols).sort_values('Shape__Are', ascending=False)
         gg.plot(ax=ax, color=gg.c, alpha=0.55, edgecolor='white', linewidth=0.2)
-        short = {'Public-service districts': 'Public services', 'All layers combined': 'All combined', 'Resident submissions': 'Resident-drawn'}.get(name, name)
-        ax.set_title(short, fontsize=25, color=INK, pad=3)
+        short = {'Public-service districts': 'Public services'}.get(name, name)
+        ax.text(0.5, 1.03, short, transform=ax.transAxes, ha='center', va='bottom', fontsize=23, color=INK)
         sub = f'{n} communities' if m != 'src_composite' else f'{n} (all four + federal lands)'
         ax.text(0.5, -0.02, sub, transform=ax.transAxes, ha='center', va='top', fontsize=19, color=INK2)
         ax.set_axis_off(); ax.set_aspect('equal')
@@ -57,7 +57,7 @@ def toy_weights():
         ax.add_patch(plt.Rectangle((0, 0), xl, 10, facecolor='#f0f0f0', edgecolor='none'))
         ax.add_patch(plt.Rectangle((0, 0), 10, 10, facecolor='none', edgecolor=INK, linewidth=2.5))
         ax.add_patch(Circle(big[:2], big[2], facecolor='#00b894', alpha=0.45, edgecolor='#00896e', linewidth=2))
-        ax.text(big[0] - 1.45, big[1], '600k', ha='center', va='center', fontsize=21, color=INK)
+        ax.text(big[0] if xl > big[0] else big[0] - 1.42, big[1], '600k', ha='center', va='center', fontsize=21, color=INK)
         for c in small:
             ax.add_patch(Circle(c[:2], c[2], facecolor='#f2a600', alpha=0.55, edgecolor='#b87e00', linewidth=2))
         ax.plot([xl, xl], [0, 10], color=INK, lw=4)
@@ -108,6 +108,7 @@ def swing():
            ('Best 1%: economic', S.top(neu, 'src_economic__tcp').r4.mean(), S.COL['src_economic']), ('Real 2021 map', S.enacted_cd8(), ENACTED)]
     fig, ax = plt.subplots(figsize=(W, 5.0))
     fig.subplots_adjust(left=0.33, right=0.97, top=0.84, bottom=0.15)
+    fig.text(0.5, 0.975, 'Democratic vote share in the swing district', fontsize=25, color=INK, ha='center', va='top')
     ax.axvspan(47.5, 50, color=REP, alpha=0.08); ax.axvspan(50, 53.5, color=DEM, alpha=0.08); ax.axvline(50, color=INK, lw=2)
     ax.text(48.75, 4.45, 'Republican wins', ha='center', fontsize=21, color=REP)
     ax.text(51.75, 4.45, 'Democrat wins', ha='center', fontsize=21, color=DEM)
@@ -128,8 +129,9 @@ def curves():
     tcp = x ** 2 + (1 - x) ** 2
     cur = [('TCP', tcp, '#f47230', '-', 0.82), ('Square-root\nentropy', 2 - (np.sqrt(x) + np.sqrt(1 - x)), '#5b3fb8', '-', 0.74),
            ('Shannon entropy', 1 + x * np.log2(x) + (1 - x) * np.log2(1 - x), '#2a6ac2', '-', 0.53)]
-    fig, ax = plt.subplots(figsize=(W, 5.8))
-    fig.subplots_adjust(left=0.13, right=0.97, top=0.95, bottom=0.2)
+    fig, ax = plt.subplots(figsize=(W, 6.3))
+    fig.subplots_adjust(left=0.13, right=0.97, top=0.87, bottom=0.18)
+    fig.text(0.5, 0.985, 'Score of one community split in two', fontsize=25, color=INK, ha='center', va='top')
     for lab, yv, col, ls, _ in cur:
         ax.plot(x, yv, color=col, lw=3.4, ls=ls)
     ax.plot([0.004, 0.996], [0, 0], color=INK, lw=3, ls=':')
@@ -148,7 +150,93 @@ def curves():
     save(fig, 'curves')
 
 
-ALL = {'collections': collections, 'toy_weights': toy_weights, 'seats': seats, 'swing': swing, 'curves': curves}
+ENS_STEP = 57908   # a ReCom step in neutral chain v1 where two large districts visibly trade territory
+ENS_SNAPS = (20000, 35000, 45000, ENS_STEP - 1, ENS_STEP)
+
+
+def _ensemble_plans():
+    """Plans at a few steps of neutral chain v1 (cached): thumbnails, and the before/after of one ReCom step."""
+    import gzip
+    from pathlib import Path
+    cache = Path('data/derived/poster_ensemble_plans.npz')
+    if cache.exists():
+        z = np.load(cache); return {int(k): z[k] for k in z.files}
+    G = 'data/gallery/neutral/community/cog/county_55_coi_0/colorado_cog_community_neutral_test_weights_750000_v1'
+    base = json.load(open(f'{G}/base_assignment.json'))
+    a = np.zeros(max(int(k) for k in base) + 1, np.int16)
+    for k, val in base.items(): a[int(k)] = val
+    out = {}
+    with gzip.open(f'{G}/diffs.jsonl.gz', 'rt') as f:
+        for i, line in enumerate(f, start=1):
+            for k, val in json.loads(line).items(): a[np.atleast_1d(val)] = int(k)
+            if i in ENS_SNAPS: out[i] = a.copy()
+            if i >= max(ENS_SNAPS): break
+    np.savez(cache, **{str(k): v for k, v in out.items()}); return out
+
+
+def ensemble():
+    import geopandas as gpd
+    from matplotlib.patches import FancyArrowPatch
+    v = gpd.read_file('data/inputs/census_vtds/co.shp')[['geometry']]
+    plans = _ensemble_plans()
+
+    def districts(plan):
+        g = v.assign(dist=plan[:len(v)]).dissolve('dist').reset_index()
+        g['geometry'] = g.geometry.simplify(400); return g
+
+    before, after = plans[ENS_STEP - 1], plans[ENS_STEP]
+    pair = sorted(set(np.unique(before[before != after])) | set(np.unique(after[before != after])))
+    PAIR_COL = {pair[0]: '#f2c14e', pair[1]: '#7f9cc0'}
+    BASE = '#ebe7e0'
+    fig = plt.figure(figsize=(W, 5.7))
+
+    def draw(ax, plan, hi=None, shades=False):
+        g = districts(plan)
+        if shades:
+            pal = ['#cfc8bc', '#ece8e2', '#b9b1a3', '#e0dad1', '#c4bdb0', '#f3f1ed', '#ada597', '#d9d3c9']
+            g['c'] = [pal[d % 8] for d in g.dist]
+        else:
+            g['c'] = [PAIR_COL.get(d, BASE) if hi else BASE for d in g.dist]
+        g.plot(ax=ax, color=g.c, edgecolor='white', linewidth=1.6 if not shades else 1.0)
+        ax.set_axis_off(); ax.set_aspect('equal')
+
+    # step 1: one ReCom move
+    fig.text(0.005, 0.975, '1  Change the map one step at a time', fontsize=24, color=INK, va='top')
+    axb = fig.add_axes([0.0, 0.475, 0.29, 0.355]); draw(axb, before, hi=True)
+    axa = fig.add_axes([0.36, 0.475, 0.29, 0.355]); draw(axa, after, hi=True)
+    axb.set_title('before', fontsize=20, color=INK2, pad=2); axa.set_title('after', fontsize=20, color=INK2, pad=2)
+    fig.patches.append(FancyArrowPatch((0.29, 0.65), (0.36, 0.65), transform=fig.transFigure, arrowstyle='-|>', mutation_scale=28, lw=2.5, color=INK))
+    fig.text(0.325, 0.465, 'merge two neighboring districts,\nthen split them a new way', fontsize=19, color=INK2, ha='center', va='top', linespacing=1.15)
+
+    # step 2: repeat -> a deck of different maps
+    fig.text(0.70, 0.975, '2  Repeat', fontsize=24, color=INK, va='top')
+    for k, s in enumerate((20000, 35000, 45000)):
+        ax = fig.add_axes([0.69 + 0.03 * k, 0.575 - 0.045 * k, 0.24, 0.255])
+        ax.add_patch(plt.Rectangle((0, 0), 1, 1, transform=ax.transAxes, facecolor='white', edgecolor='#9a9a9a', lw=1.2, zorder=-1, clip_on=False))
+        draw(ax, plans[s], shades=True); ax.set_zorder(k)
+    fig.text(0.84, 0.465, '1.2 million legal maps', fontsize=20, color=INK, ha='center', va='top')
+
+    # step 3: score every map, keep the best 1%
+    fig.text(0.005, 0.335, '3  Score every map; keep the best 1%', fontsize=24, color=INK, va='top')
+    cols = ['idx', 'src_resident__tcp']
+    neu = pd.concat([pd.read_parquet(f, columns=cols) for f in sorted(glob.glob('data/derived/replay_src_thin10/cog_c55_neutral_*.parquet'))])
+    t = neu[neu.idx >= 10000].src_resident__tcp.values; cut = np.quantile(t, 0.99)
+    ax = fig.add_axes([0.02, 0.1, 0.6, 0.15])
+    bins = np.linspace(np.quantile(t, 0.02), t.max(), 46); h, e = np.histogram(t, bins)
+    mid = (e[:-1] + e[1:]) / 2
+    ax.bar(mid, h, width=(e[1] - e[0]) * 0.92, color=np.where(mid >= cut, '#00b894', '#c4c4c4'))
+    ax.axvspan(cut, e[-1], color='#00b894', alpha=0.16, lw=0)
+    ax.axvline(cut, color=INK, lw=1.8, ls=(0, (4, 3)))
+    ax.text(cut, h.max() * 1.05, 'best 1%', fontsize=19, color=INK, ha='left', va='bottom')
+    ax.set_yticks([]); ax.set_xticks([])
+    for sp in ('top', 'right', 'left'): ax.spines[sp].set_visible(False)
+    ax.set_xlabel('TCP score for one community list  (higher = kept together)', fontsize=19, color=INK2, labelpad=6)
+    fig.text(0.81, 0.19, 'Count the\nDemocratic seats\nin the best 1%\n(Results →)', fontsize=21, color=INK, ha='center', va='center', linespacing=1.2)
+    fig.patches.append(FancyArrowPatch((0.645, 0.19), (0.70, 0.19), transform=fig.transFigure, arrowstyle='-|>', mutation_scale=28, lw=2.5, color=INK))
+    save(fig, 'ensemble')
+
+
+ALL = {'collections': collections, 'toy_weights': toy_weights, 'seats': seats, 'swing': swing, 'curves': curves, 'ensemble': ensemble}
 if __name__ == '__main__':
     for k in (sys.argv[1:] or ALL):
         ALL[k]()
