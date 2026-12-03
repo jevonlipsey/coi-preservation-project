@@ -128,3 +128,12 @@ AGENTS.md
 # 12 MB map; regenerate with: python analysis/make_figures.py basin
 /figures/fig3_front_range_basin.pdf
 figures/deck/cropped/
+
+# ---- local working notes (handoff, meeting guides, reviews, talk script): kept on disk, not in the repo
+/docs/HANDOFF.md
+/docs/MEETING*.md
+/docs/REVIEW.md
+/docs/TALK.md
+/docs/TEAM_UPDATE.md
+/docs/WHY_IT_MATTERS.md
+/poster/POSTER.md

@@ -25,7 +25,7 @@ python scripts/get_data.py         # inputs + derived results (~0.9 GB) into dat
 | `nlp/` | Scraping and categorizing the 2021 public comments |
 | `figures/` | Current paper and poster figures (PNG + PDF) |
 | `paper/`, `poster/` | Revised paper sections (LaTeX, for Overleaf) and the poster text |
-| `docs/` | `DATA.md` (every column and data quirk), `HANDOFF.md` (project status), `REVIEW.md`, `TEAM_UPDATE.md` |
+| `docs/` | `DATA.md` (every column and data quirk), `hf_dataset_card.md` |
 | `data/` | Not in git. Same layout as the Hugging Face dataset: `inputs/`, `chains/`, `gallery/`, `derived/` |
 
 ## Common tasks
